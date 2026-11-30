@@ -281,5 +281,3 @@ The upstream project provides the Tauri v2 desktop shell, native file operations
 ## License
 
 [AGPL-3.0](LICENSE)
-
-<sub>首页横幅为 AI 生成的品牌概念插画；功能截图来自实际验收。素材来源与生成提示词见 <a href="assets/readme/README.md">README visuals</a>。</sub>
