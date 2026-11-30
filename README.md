@@ -1,176 +1,199 @@
-# Euro-Office Lite
+# COLite
 
-<p align="center">
-  <img src="assets/demo.gif" alt="Euro-Office Lite demo" width="800">
-  <br><br>
-  <a href="https://github.com/delmarguillen/euro-office-lite/releases"><strong>Download the latest release</strong></a>
-</p>
+**Lightweight · Local-first · Automation-ready · AI-native**
 
-Lightweight desktop office suite built on Tauri v2 and Euro-Office editors. **No cloud, no telemetry.**
+*A lightweight, local-first office suite for humans, automation, and AI agents.*
 
-## What it opens
+COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑，脚本通过 CLI 调用，AI Agent 通过 MCP 接入。基于 Tauri、Euro-Office 编辑器和 x2t，沿用同一套本地文档引擎，不绑定模型供应商，不内置云端 AI 服务。
 
-- **Documents, spreadsheets and presentations**: Word, Excel and PowerPoint, OpenDocument, RTF, CSV and plain text, with native file operations and printing.
-- **Markdown** (.md): its own editor, with the text on one side and a live preview on the other. Create one from the start screen and export it as HTML.
-- **PDF**: a PDF editor where you can add comments, highlights and free text and save them.
-- **Older formats** (.doc, .xls, .ppt): they open and are saved as .docx, .xlsx or .pptx.
-- **Office templates** (.dotx, .xltx, .potx): they open, but saving as a template is not supported yet.
+中文适配是起点；可供人和自动化系统共同使用的文档能力是持续维护的方向。
 
-## Platforms
+> 当前版本 **0.20.0-alpha**。本机已验证 macOS Apple Silicon。Windows、Linux 和 Intel Mac 的当前 COLite 功能尚未完成发行验收。macOS 本地产物采用 ad hoc 签名，**未进行 Developer ID 签名或 Apple 公证**。仓库源码更新不代表已有各平台正式安装包。
 
-| Platform | Package | Installer size |
-|---|---|---|
-| [Windows](#windows) | x64, ARM64 | ~86 MB |
-| [macOS](#macos) | Apple Silicon and Intel, signed and notarized | ~119-126 MB |
-| [Linux x64](#linux) | .deb | ~89 MB |
-| [Linux ARM64](#linux) | .deb | ~84 MB |
-| [Linux x64](#linux) | Flatpak | ~89 MB |
+## 已实现的能力
 
-> **Alpha**: This project is in early development. Core features work (create, open, edit, save, PDF export), but expect rough edges. Printing sends the document to a printer on Windows and opens it in the system PDF viewer on macOS and Linux.
+| 入口 / 模块 | 当前可用能力 |
+| --- | --- |
+| 桌面办公 | 文档、电子表格、演示文稿的打开、编辑、保存与 PDF 导出；PDF 原有编辑工具；Markdown 源码及预览 |
+| PDF Canvas | 识别后的文字、图片和图形统一选择、变换、吸附、辅助线、图片裁剪替换、排列与标尺 |
+| HTML 工作台 | 编辑与预览 HTML，五格式导出、内置模板、编译规范、复制给 AI |
+| CLI | 文档检查与内容提取、转换、渲染、PDF 合并/拆分、字体检查、HTML 编译和批处理 |
+| MCP | 有明确参数和结构化结果的本地文档工具，标准 stdio 传输 |
+| 界面 | 简繁中文、日语、韩语及现有其他界面语言；自动识别系统语言；浅色、深色、跟随系统外观 |
 
-## Installing
+Office 正文编辑继续使用现有编辑器。OCR、文档差异比较、原生图表编译及无界面 PDF 对象写操作不属于当前已实现功能。
 
-### Windows
+## PDF 画布编辑
 
-Download the installer that matches your machine: `x64-setup.exe` for most PCs, `arm64-setup.exe` for Windows on ARM (for example a Surface Pro X or a Snapdragon laptop). Run it and follow the steps.
+打开 PDF，点击底部浮动工具栏的 **画布 / Canvas**。编辑原有页面时，先点击 **编辑页面对象 / Edit page objects**，由现有引擎识别为可编辑对象。
 
-The installers are not signed yet. The first time you run one, Windows may show a SmartScreen warning: choose "More info" and then "Run anyway".
+- 单击选择，Shift 多选，空白处拖动框选；对象拖动、八方向缩放、比例缩放、旋转；双击文字进入原生文字编辑。
+- 复制粘贴、快速复制、删除、方向键微调；一次拖动提交一次原生撤销记录。拖动期间只更新临时预览。
+- 六逻辑像素吸附阈值，不随页面缩放改变手感；支持页面边缘/中心、页边距、手动参考线、对象边缘/中心与等间距。Alt/Option 临时关闭吸附。
+- 上下文属性提供 X、Y、宽、高、角度、图片裁剪、适应/填充替换，以及对齐、等间距分布和层级调整。替换单个图片实例不会修改其他共享资源实例。
+- 可选标尺与参考线，以及会话内组合、锁定。辅助线、选择框及控制点属于界面，不写入 PDF。
 
-On Windows 11 with Smart App Control turned on, the installer is blocked and there is no option to run it anyway. You can turn it off in Windows Security > App & browser control > Smart App Control, install the app, and turn it back on.
+**编辑边界：** 原有页面通过现有引擎重建为原生识别对象，并非对任意 PDF 内容操作符进行无损修改。复杂字体、透明度、裁剪等内容可能改变；不支持的顶层对象会阻止转换。未编辑页保留原有内容。已旋转单对象的缩放吸附受限；包含旋转对象的多选仅支持比例缩放。组合、锁定和参考线不跨会话保存。新画布标签支持中、繁中、英、日、韩，其他语言回退英文。
 
-### macOS
+详见 [画布使用与架构](CANVAS.md) · [实际验收结果与限制](CANVAS-VALIDATION.md)。
 
-DMG builds are signed and notarized by Apple: download, open the DMG, drag to Applications and double-click. No Gatekeeper workarounds needed. Requires macOS 12 (Monterey) or later. Since v0.16.0-alpha, DMGs are available for both Apple Silicon (`aarch64`) and Intel (`x86_64`) Macs; download the one matching your machine.
+## HTML：一次创作，多格式交付
 
-### Linux
+从首页进入 **HTML 工作台**，粘贴 HTML 或打开本地文件，选择资源文件夹、导出格式和输出文件夹，即可本地编译。包含基础高亮、实时预览、保存/另存为、六个模板、警告报告及生成文件入口。
 
-Install the `.deb` with `apt` so dependencies are resolved automatically. Use the `amd64` file on x64 machines and the `arm64` file on 64-bit ARM machines (for example a Raspberry Pi with a 64-bit OS):
+“编译规范”可按目标格式查看、复制，或点击 **复制给 AI**，发送给任意外部 AI，再把生成的 HTML 粘贴回来。COLite 不要求 MCP Client、AI 订阅或 API Key。
 
-```bash
-sudo apt install ./Euro-Office-Lite_<version>_amd64.deb   # x64
-sudo apt install ./Euro-Office-Lite_<version>_arm64.deb   # ARM64
+| 目标格式 | 原生输出与支持重点 | 主要限制 |
+| --- | --- | --- |
+| PDF | 系统 WebKit 打印排版、可搜索文字、本地字体、图片/SVG、表格及页面参数 | 当前原生适配器仅 macOS；不执行页面 JavaScript |
+| DOCX | 可编辑标题、段落、列表、表格/合并、图片、链接、字体及分页 | 复杂 CSS 降级为语义排版；SVG 局部转图片；不嵌入 webfont |
+| PPTX | 原生幻灯片、文本框、表格、基础形状、图片及位置 | 浏览器与 Office 文字度量不同；SVG/显式视觉回退局部栅格化；无原生图表 |
+| XLSX | 多工作表、数字/文本/日期/布尔类型、原生公式与缓存、合并及基本样式 | 必须有实际表格；不计算公式，打开时请求重算；无图片/图表输出 |
+| Markdown | 标题、段落、列表、引用、代码、表格、图片、链接和强调 | 移除视觉 CSS；合并单元格展平；本地图片转为 data URL |
+
+以标准 HTML 为基础，少量 `data-colite-*` 属性表达幻灯片、工作表、数据类型、公式、分页及目标格式。唯一规范源为 [`src/compiler/spec.json`](src/compiler/spec.json)，GUI、CLI、MCP 共用；发行资源包含对应 JSON 和生成的 Markdown 规范。
+
+默认不执行脚本、不访问远程资源。本地图片、字体及 CSS 必须位于授权基础目录内；绝对资源 URL、越界路径及符号链接逃逸被拒绝。超链接可保留为文档链接。浏览器预览不代表所有 Office 输出像素一致，应检查警告并渲染验收。HTML 另存为不会自动复制其相对资源。
+
+## CLI 快速开始
+
+已安装 macOS 应用的可执行文件为 `/Applications/COLite.app/Contents/MacOS/colite`。在工作台的 **CLI & MCP** 中查看实际路径、环境诊断，并安装 `~/.local/bin/colite` 启动器；确保该目录在 PATH 中。
+
+```sh
+colite --version
+colite doctor --json
+colite capabilities --json
+colite info report.docx --layout --json
+colite extract report.docx --format json
+colite convert report.docx --to pdf -o report.pdf
+colite render report.docx --dpi 150 -o report.pages
+colite pdf merge a.pdf b.pdf -o merged.pdf
+colite pdf split report.pdf --pages 2-5 -o selected.pdf
+colite pdf objects report.pdf --pages 1 --json
+colite fonts inspect report.docx --json
+colite fonts list --json
+colite compile report.html --to pdf,docx,pptx,xlsx,md --output-dir ./output
+colite spec --target pptx --format json
+colite compile --help
+printf '<h1>本地报告</h1><p>COLite</p>' | colite compile - --to docx,md --output-dir ./output
 ```
 
-The `.deb` needs glibc 2.34 or later: Debian 12 or later, Ubuntu 22.04 or later, or Raspberry Pi OS based on Debian 12 or later. Raspberry Pi OS based on Debian 11 is too old.
+CLI/MCP 无需启动主 GUI，不弹审批或交互确认。默认保留原文件及已有输出，明确传入 `--overwrite` 才覆盖。JSON 返回格式、路径、大小、逐目标结果、警告和缺失字体；大型文件返回路径和摘要。分页参数为从 1 开始的页码。
 
-Do **not** use `dpkg -i` directly, since it will not install the required `libwebkit2gtk-4.1-0` dependency.
+| 退出码 | 含义 |
+| --- | --- |
+| 0 | 成功 |
+| 2 | 参数错误 |
+| 3 | 输入或文档格式错误 |
+| 4 | 格式不支持或依赖不可用 |
+| 5 | 引擎或 I/O 失败 |
+| 6 | 输出冲突 |
+| 7 | 多目标/批量部分失败；已成功文件保留 |
 
-For Fedora, Arch, immutable distros, or any Linux with Flatpak:
+`pdf objects` 与 MCP `pdf_objects` 当前只读。ID 绑定文件内容版本、页码及扫描索引，与 GUI 会话 ID 不通用。原始扫描对象不保证全部可转换编辑。字体检查报告声明字体与系统字体差异，不宣称测量实际替换关系或逐字形覆盖。
 
-```bash
-# Add repository (one-time)
-flatpak remote-add --user --if-not-exists --no-gpg-verify euro-office \
-  https://delmarguillen.github.io/euro-office-lite/repo
+### AEGIS / 批处理示例
 
-# Install
-flatpak install --user euro-office org.eurooffice.Lite
+保存下面内容为 `job.json`，执行 `colite request --input job.json`：
 
-# Update (future releases)
-flatpak update org.eurooffice.Lite
+```json
+{
+  "operation": "compile",
+  "path": "/work/report.html",
+  "targets": ["pdf", "docx", "md"],
+  "output_dir": "/work/delivery",
+  "base_dir": "/work",
+  "page": {"size": "A4", "margin": "16mm"},
+  "overwrite": false
+}
 ```
 
-Or download the `.flatpak` bundle from the release assets.
+多份请求放入 JSON 数组，以 `colite batch --input jobs.json` 顺序执行；也支持 `--input -` 从标准输入读取。遇到退出码 7，应处理各目标状态，不丢弃成功产物。
 
-**Title bar on Wayland.** On Wayland the app draws its own GTK title bar. If your compositor adds a second one (for example KDE Plasma set to server-side decorations), or you use a tiling compositor, start the app with one of these options. `--system-title-bar` leaves the title bar to the compositor, so a compositor that draws its own bar shows only that one. `--no-title-bar` removes the title bar completely. It is meant for tiling compositors: the window has no minimize button, and you move it with the compositor's shortcuts. The environment variable `EURO_OFFICE_LITE_TITLE_BAR` does the same (`system` or `none`); an option on the command line wins over it. The options do nothing on X11, Windows or macOS.
+## MCP 接入
 
-```bash
-# Flatpak, once:
-flatpak run org.eurooffice.Lite --system-title-bar
-# Flatpak, every launch:
-flatpak override --user --env=EURO_OFFICE_LITE_TITLE_BAR=system org.eurooffice.Lite
+使用工作台 **CLI & MCP → 复制 MCP 配置** 获取实际安装路径。通用客户端的 macOS 示例：
+
+```json
+{
+  "mcpServers": {
+    "colite": {
+      "command": "/Applications/COLite.app/Contents/MacOS/colite",
+      "args": ["mcp", "serve", "--stdio"]
+    }
+  }
+}
 ```
 
-With the `.deb`, copy the desktop file to `~/.local/share/applications/` and change its `Exec` line to `Exec=euro-office-lite --system-title-bar %F`.
+Codex 等支持 stdio MCP 的客户端使用同一可执行文件与参数。升级后重新连接以发现新增工具。COLite 不暴露任意 Shell 执行入口。
 
-**Slow scrolling or jagged text.** Since 0.18.3, the app turns off WebKitGTK's DMABUF renderer on Linux only when the proprietary NVIDIA driver is loaded, because with it text could look jagged ([#27](https://github.com/delmarguillen/euro-office-lite/issues/27)). On other GPUs it stays on, which made scrolling smoother on an Intel GPU ([#65](https://github.com/delmarguillen/euro-office-lite/issues/65)). To change it, use the "Hardware acceleration" option in Settings (Automatic, On, Off); it applies after a restart. If you start the app with `WEBKIT_DISABLE_DMABUF_RENDERER` set, that value wins over the setting.
+| 工具 | 功能 |
+| --- | --- |
+| `document_compile_spec` / `document_compile` | 查询编译规范 / 单格式或多格式编译 |
+| `document_inspect` / `document_read` | 文档属性、页数及结构化内容读取 |
+| `document_convert` / `document_render` | Office 转换 / 页面渲染 |
+| `pdf_merge` / `pdf_extract` / `pdf_objects` | PDF 合并 / 页面提取 / 原生对象只读枚举 |
+| `font_inspect` / `fonts_list` | 缺失字体检查 / 字体列表 |
+| `system_doctor` / `system_capabilities` | 环境健康及可用能力 |
 
-## Known issues
+MCP 路径使用绝对路径。`document_compile` 接收 `path` 或内联 `html`、`targets`、`output` 或 `output_dir`、`base_dir`、`page` 和 `overwrite`。推荐闭环：查询规范 → 生成 HTML → 编译 → 检查警告 → `document_render` 视觉检查 → 修改后重新编译。
 
-Euro-Office Lite is alpha. A few things you will run into early:
+## 验证与已知限制
 
-- **Only English and Spanish are checked out of the box** (#6). Dictionaries for both ship with the app (every regional Spanish variant is checked). Text in other languages is left unchecked, not marked as wrong, and you can add any other language yourself: see [Adding more spellcheck languages](#adding-more-spellcheck-languages).
-- **The Windows installers are not signed yet**, so Windows may warn you or block the installer: see [Installing on Windows](#windows).
-- **Text files with emoji or other characters outside the Basic Multilingual Plane are refused** with a message instead of opening.
+0.20.0-alpha 的已留存验收记录：Rust **1199 通过 / 4 忽略**、生产 PDF SDK 画布交互 **18 项**、PDF 保存 **7 项**、对象枚举 CLI/MCP **6 项**、原有 MVP **73 项**、HTML 编译 **99 项**、工作台组件 **22 项**。实际 macOS 应用已操作原有图片、输入位置、拖动、撤销重做、保存并重开；DMG 已挂载并使用包内运行时执行诊断。
 
-## Adding more spellcheck languages
+详见 [画布验收记录](CANVAS-VALIDATION.md) 和 [编译器验收记录](audits/2026-11-30-html-compiler/REPORT.md)。这些记录描述对应日期和样本，不构成任意 PDF 的无损保证。Microsoft Office/WPS 未在本机验证；Windows/Linux 尚缺 HTML PDF/PPTX 原生布局适配器。未进行帧率基准或全部页面旋转的人工交互验收。
 
-The spell checker works with any language from the [Euro-Office dictionaries repository](https://github.com/Euro-Office/dictionaries). Each language there is a folder named after its locale, holding the two files hunspell needs. A language the repository names `xx_YY` goes in as `xx_YY/xx_YY.aff` and `xx_YY/xx_YY.dic`, inside your dictionaries folder:
+## 架构与开发
 
-- **Windows**: `%APPDATA%\org.euro-office.lite\dictionaries\`
-- **macOS**: `~/Library/Application Support/org.euro-office.lite/dictionaries/`
-- **Linux**: `~/.local/share/org.euro-office.lite/dictionaries/`
+```text
+GUI / CLI / MCP
+       ↓
+共享文档核心（Rust 请求、字体、转换、原子输出）
+       ├─ x2t + 现有 Office / PDF 引擎
+       ├─ HTML Compiler：HTML5 解析、资源策略、原生 OOXML 写入
+       └─ PDF Canvas：独立几何计算 + 原生编辑会话服务 + UI 覆盖层
+```
 
-The easiest way is the "Add spell check language…" option in the settings gear on the start screen: choose the .aff and .dic files of a Hunspell dictionary (for example from LibreOffice's dictionaries) and the app copies them into the right folder. If that language is already installed, it asks before replacing it.
+解析器随编译器打包，Node 独立运行时随应用交付；用户无需 Node、Rust、Python、Chromium 或完整办公套件。macOS HTML 布局复用系统 WebKit。PDF Canvas 未增加产品运行时或 npm 依赖。
 
-To copy the files by hand instead, create the folder if it is not there yet, restart the app, and the language shows up in the language list with a dictionary indicator, checked like any other. Keep the folder name exactly as the repository spells it, because that name is how the app matches the folder to the language set on the text. A folder missing either file is ignored, and the reason is written to the log file listed below.
+开发源码需 Node、Rust 及对应平台工具链；macOS 原生辅助程序需要 Xcode 命令行工具。递归检出上游编辑器子模块：
 
-Only English and Spanish come preinstalled for now; every other language is added this way. The app downloads nothing: you fetch the dictionary with your browser and add it yourself.
-
-## Log files
-
-Each window of the app writes its own log, `js-debug-<number>-<number>.log`. The newest one has the highest first number.
-
-- **Windows**: `%TEMP%\euro-office-lite\`
-- **macOS / Linux**: `/tmp/euro-office-lite-<user id>/` (`id -u` shows your user id)
-- **Flatpak**: `~/.var/app/org.eurooffice.Lite/cache/org.euro-office.lite/tmp/`
-
-## Building from source
-
-You only need this to work on the app itself. To use it, download an installer from the [releases page](https://github.com/delmarguillen/euro-office-lite/releases).
-
-### Requirements
-
-- [Node.js](https://nodejs.org/) 18+
-- [Rust](https://rustup.rs/) 1.77+
-- Visual Studio 2022 with C++ desktop workload (for native compilation)
-
-### Run from source
-
-```powershell
-git clone --recursive https://github.com/delmarguillen/euro-office-lite.git
-cd euro-office-lite
+```sh
+git clone --recursive https://github.com/iLrs9935/cn-office-lite.git
+cd cn-office-lite
 npm install
-.\scripts\setup.ps1       # generates sdkjs develop scripts and fonts
-.\scripts\get-x2t.ps1     # downloads x2t converter binaries (requires admin)
-npx tauri dev
+npm --prefix src/compiler ci
+npm --prefix src/compiler run build
 ```
 
-`setup.ps1` runs `grunt develop` inside sdkjs to generate the JS module loaders (`scripts.js`) that each editor needs at runtime. Run it again after updating the sdkjs submodule.
+完整编辑器构建和 x2t 资源准备沿用仓库 `scripts/setup*`、`scripts/get-x2t*`、`scripts/prepare-dist*` 与平台 CI。`scripts/stage-compiler.mjs` 负责规范、模板、许可、原生辅助程序和 standalone Node 运行时的打包；构建时可下载运行时，安装后本地转换不依赖网络。不要将仅编译 Rust 可执行文件视为完整发行包。
 
-`get-x2t.ps1` downloads the x2t converter binaries (~47 MB) from the repo's `dependencies` release into `src-tauri/binaries/`. Requires [GitHub CLI](https://cli.github.com/) (`gh`) authenticated.
+针对性验证脚本：
 
-### Build installer
-
-```powershell
-.\scripts\prepare-dist.ps1    # stages slim frontend into src-dist/
-npx tauri build
+```sh
+node scripts/test-canvas-geometry.cjs
+python3 scripts/test-headless-mvp.py --binary /Applications/COLite.app/Contents/MacOS/colite --output /tmp/colite-mvp-check
+python3 scripts/test-html-compiler.py --binary /Applications/COLite.app/Contents/MacOS/colite --output /tmp/colite-html-check
+python3 scripts/test-workbench-gui.py --binary /Applications/COLite.app/Contents/MacOS/colite --output /tmp/colite-workbench-check
 ```
 
-Output goes to `src-tauri/target/release/bundle/nsis/`.
-
-### Architecture
-
-```
-User <-> Tauri webview <-> sdkjs/web-apps (editor UI)
-                        <-> bridge.js (desktop bridge shim)
-                        <-> Rust backend <-> x2t (format conversion)
-                                         <-> tauri-plugin-printer-v2 (Windows printing)
-```
-
-- **sdkjs / web-apps**: Editor frontend (submodules, do not modify)
-- **bridge.js**: Implements the `AscDesktopEditor` API that sdkjs expects from a desktop host
-- **x2t**: Converts between DOCX/XLSX/PPTX and Editor.bin (sdkjs internal format)
-- **Printing**: Generates PDF via x2t + DoctRenderer. On Windows, sends to printer via bundled SumatraPDF. On macOS and Linux, opens the PDF in the system viewer
-
-### CI/CD
-
-Pushing a tag `v*` triggers the GitHub Actions workflow which builds Windows (x64, ARM64), macOS (Apple Silicon and Intel, signed and notarized), and Linux (x64, ARM64) installers and creates a GitHub Release. Tags containing `alpha`, `beta`, or `rc` are marked as pre-release.
+画布生产 SDK 与保存测试的流程见 [CANVAS.md](CANVAS.md)。测试输出目录须为新目录。构建产物、本机缓存和完整运行日志不作为源代码提交。
 
 ## Credits and attribution
 
 Euro-Office Lite is a lightweight desktop shell around the document editors of the [Euro-Office](https://github.com/Euro-Office) project, an independent community fork of the editors originally developed by ONLYOFFICE (Ascensio System SIA). The editing engine ([sdkjs](https://github.com/Euro-Office/sdkjs)) and UI ([web-apps](https://github.com/Euro-Office/web-apps)) are included as submodules under AGPL-3.0, with a few small patches applied at build time (see `patches/`). The x2t document converter binaries are currently taken unmodified from [ONLYOFFICE Desktop Editors](https://github.com/ONLYOFFICE/DesktopEditors) releases, and the scripts x2t uses for PDF export are built from [ONLYOFFICE/sdkjs](https://github.com/ONLYOFFICE/sdkjs) at the tag that matches the converter; their corresponding source is available at [ONLYOFFICE/core](https://github.com/ONLYOFFICE/core) and ONLYOFFICE/sdkjs under the matching version tags (AGPL-3.0). On Windows, the converter also ships with the Microsoft Visual C++ runtime files it needs (msvcp140.dll, vcruntime140.dll and vcruntime140_1.dll), redistributed under the Microsoft Visual Studio license terms. All credit for the editing engine belongs to their respective developers.
 
 What this project adds on top: the Tauri v2 native shell and desktop bridge, macOS support with signed and notarized builds, packaging for Windows (NSIS), Linux (.deb and Flatpak with a self-hosted repo), fully offline operation with no cloud, no accounts and no telemetry, and native file operations, printing and PDF export.
+
+- Supplemental editor interface translations in `src/editor-locale-overrides.json`
+  include translations by Ascensio System SIA and contributors from
+  [ONLYOFFICE web-apps](https://github.com/ONLYOFFICE/web-apps/tree/f79972a400c3a696490094961772d1f86fac1b82)
+  and [Euro-Office web-apps](https://github.com/Euro-Office/web-apps/tree/53dd1a19a7a9a7dc670545e6a04443b7b8a31ea1).
+  The supplemental translations are licensed under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+  Some Traditional Chinese strings were adapted from the Simplified Chinese
+  translations using [OpenCC](https://github.com/nk2028/opencc-js).
 
 ## License
 

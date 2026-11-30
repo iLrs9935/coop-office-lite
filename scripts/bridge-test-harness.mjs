@@ -89,6 +89,8 @@ export async function loadBridge({ platform = 'Linux x86_64', invoke = {}, fetch
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
+  const languageSource = await readFile(path.join(projectRoot, 'src', 'ui-language.js'), 'utf8');
+  vm.runInContext(languageSource, sandbox, { filename: 'ui-language.js' });
   const source = await readFile(bridgePathFromArgs(), 'utf8');
   vm.runInContext(source, sandbox, { filename: 'bridge.js' });
   // Everything the bridge logs, from _eoLog and console.error alike.

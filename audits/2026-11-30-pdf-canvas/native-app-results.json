@@ -1,0 +1,44 @@
+{
+  "ok": true,
+  "method": "Native macOS app through CUA; saved file independently reopened by installed PDF scanner",
+  "app": "/Applications/COLite.app",
+  "version": "0.20.0-alpha",
+  "checks": [
+    "Chinese Canvas controls present in embedded production frontend",
+    "Original PDF text/image/shape objects recognized",
+    "Typed X=35.00 retained in full",
+    "Arrow key changed X to35.35; Command-Z restored35.00",
+    "Actual pointer drag moved only selected image",
+    "One Undo restored X35.00 Y139.70; Redo restored X46.24 Y132.10",
+    "Native save completed without unsaved marker",
+    "Home then recent-file reopen showed moved image and no selection UI in PDF"
+  ],
+  "saved_image_geometry": [
+    {
+      "editable": true,
+      "height": 33.866638888888886,
+      "id": "dc759c3e783a209fc54c3e189bbee4ae9602bf2c680864a3beeafd68134c7baa:1:7",
+      "page": 1,
+      "rotation": 0,
+      "scan_index": 7,
+      "text": "",
+      "type": "image",
+      "width": 50.79994444444444,
+      "x": 46.24477777777778,
+      "y": 132.10008333333334
+    },
+    {
+      "editable": true,
+      "height": 33.866638888888886,
+      "id": "dc759c3e783a209fc54c3e189bbee4ae9602bf2c680864a3beeafd68134c7baa:1:8",
+      "page": 1,
+      "rotation": 0,
+      "scan_index": 8,
+      "text": "",
+      "type": "image",
+      "width": 50.79994444444444,
+      "x": 107.24444444444444,
+      "y": 139.6999722222222
+    }
+  ]
+}

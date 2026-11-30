@@ -29,3 +29,22 @@ x2t-binaries.zip
 
 # Conversion corpus binary
 tools/corpus/target/
+
+# Generated compiler/runtime staging; sources live under src/compiler.
+src-tauri/compiler/
+src-tauri/automation/
+
+# Local distributable artifacts
+dist-releases/
+
+# Local acceptance outputs and Python caches
+outputs/
+__pycache__/
+*.pyc
+
+# Publish compact reports; retain raw local audits outside Git
+audits/**
+!audits/**/
+!audits/**/REPORT.md
+!audits/**/REPORT.txt
+!audits/2026-11-30-pdf-canvas/*.json

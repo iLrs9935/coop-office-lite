@@ -1,0 +1,60 @@
+COLite MVP 实现与本机验收记录
+日期：2026-11-30（Asia/Taipei）
+
+交付
+应用：/Applications/colite.app
+CLI：/Users/polaris/.local/bin/colite
+Codex MCP：colite，启动参数 mcp serve --stdio；当前会话已发现新版全部工具。
+旧应用：/Users/polaris/.Trash/colite-backup-20261130-141651-79914.app
+
+本版能力
+- info：格式、大小、文档属性、PDF 页数；Office --layout 计算实际页数。
+- extract：Word 正文段落/标题/表格，Excel 工作表/单元格/公式/缓存值，PPT 幻灯片/文本，Markdown，PDF 选页文字与目录。
+- convert：Office 转 PDF，以及同类型格式转换。
+- render：Office/PDF 按页渲染 PNG，支持 DPI 与选页，返回图像路径和尺寸。
+- pdf merge / split：合并及提取指定页范围。
+- fonts list / inspect：字体扫描与 Office 内容/样式引用的缺失字体检查。
+- doctor / capabilities：依赖、字体扫描、PDF 引擎初始化和资源检查。
+- request / batch：JSON 输入，顺序批处理，每项独立结果，部分失败退出 7。
+- MCP：10 个语义工具，保留 4 个旧工具别名。无任意 shell 执行入口。
+
+技术路径
+src-tauri/src/document_engine 是共享操作核心；CLI 和 MCP 映射到相同 typed Request。
+GUI 与 Headless 共享输入校验/复制、x2t 执行器和 PDF 导出代码。
+OOXML 由 Rust ZIP/XML 直接读取；旧格式和 ODF 由 x2t 规范化后读取。
+PDF 复用现有编辑器 JS/WASM，通过独立 Node 子进程运行；渲染复用 x2t。
+本机包内置 Node 24.22.1 与匹配许可证，无 npm 运行时依赖；x2t 10.0.0.169 是 x86_64，经 Rosetta 运行。
+签名为本地 ad hoc；本次安装约 423 MiB，具体大小和二进制摘要见 install.json。
+
+自动化行为
+文档命令和 MCP 在 Tauri WebView 初始化前进入 Headless 分支。
+不会弹窗、加入审批或要求交互；错误用 JSON/退出码返回。
+默认保留文件；显式 overwrite 才原子替换已有文件。
+渲染先完成临时目录，再以不覆盖已有目录的方式发布。
+MCP stdout 只有协议消息；工作进程不继承 NODE_OPTIONS/NODE_PATH 注入配置。
+
+验证结果
+Rust：1199 passed，0 failed，4 ignored（rust-tests.txt）。
+最终 /Applications 安装包：73 项端到端检查通过（acceptance/results.json）。
+覆盖全部 10 个语义 MCP 工具、CLI/MCP 结构一致性、PDF 页数和文本、合并顺序、拆分、Word 表格/标题、中日韩文本提取、Excel 公式/缓存值、150 DPI 图片尺寸、指定页、覆盖冲突、无效页码、无依赖诊断、批量继续执行、旧别名。
+doctor 在 PATH=/usr/bin:/bin 条件下也通过，PDF 运行时使用包内 Node。
+ODT/ODS/ODP 结构提取与规范化：3 成功，0 失败（legacy-extraction.json）。
+已通过当前 Codex 的真实 MCP 连接调用 document_inspect、document_read、system_capabilities（native-mcp.json）。
+旋转 PDF：90 度页面在 72 DPI 输出 792×612 PNG；样本见 font-visual-check/rotated.*。
+生产前端校验：1258 个文件，164.3 MiB。
+应用 codesign --verify --deep --strict 通过。
+
+已核实的边界
+- 字体检测为声明引用与安装字体比较，实际字形覆盖和替代关系返回 null。
+- 默认无样式混合语言样本中，韩文 PDF 文字能提取，但回退字体生成了错误字形；显式指定已安装 AppleGothic 后图像正确。默认回退问题仍待沿上游 x2t/font 路径修复。对照见 font-visual-check/default-fallback.png 与 korean-explicit.png。
+- Excel 读取返回存储值与公式，不执行重新计算；PDF 读取以现有文本层为依据。
+- 结构提取范围是主体内容；嵌入对象、批注、注释正文和分页坐标见 coverage 字段。
+- 最终安装包已通过 colite open 打开 korean-explicit.docx；日志确认 convert 成功、content_ready、ui_ready 和 document_ready，总计约 1.15 秒。图像与交互由用户人工验收。中文语言与系统外观逻辑沿用已有实现。
+- Windows/Linux 包装及签名需在对应平台验证。
+
+复现与后续
+scripts/test-headless-mvp.py：针对已打包可执行文件的测试，输出目录须为新目录。
+scripts/stage-headless-runtime.mjs：复制独立 Node 可执行文件与许可证到应用资源。
+scripts/install-local-macos.sh：暂存、检查依赖/签名，再替换安装；旧版放入废纸篓。
+README.md：命令、JSON 请求、退出码、MCP 配置、打包方式与边界。
+后续 Word/Excel 编辑、模板、比较、OCR 等继续向共享核心添加 Request/操作，再扩展 CLI/MCP 适配器。

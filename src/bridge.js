@@ -702,54 +702,6 @@ window._eoAscProtoBase = ASC_PROTO_BASE;
 
 // ── i18n: language detection, UI strings, translation ──
 
-var _SUPPORTED_LANGS = [
-  { code: 'ar', nativeName: 'العربية' },
-  { code: 'az', nativeName: 'Azərbaycan' },
-  { code: 'be', nativeName: 'Беларуская' },
-  { code: 'bg', nativeName: 'Български' },
-  { code: 'ca', nativeName: 'Català' },
-  { code: 'cs', nativeName: 'Čeština' },
-  { code: 'da', nativeName: 'Dansk' },
-  { code: 'de', nativeName: 'Deutsch' },
-  { code: 'el', nativeName: 'Ελληνικά' },
-  { code: 'en', nativeName: 'English' },
-  { code: 'es', nativeName: 'Español' },
-  { code: 'eu', nativeName: 'Euskara' },
-  { code: 'fi', nativeName: 'Suomi' },
-  { code: 'fr', nativeName: 'Français' },
-  { code: 'gl', nativeName: 'Galego' },
-  { code: 'he', nativeName: 'עברית' },
-  { code: 'hu', nativeName: 'Magyar' },
-  { code: 'hy', nativeName: 'Հայերեն' },
-  { code: 'id', nativeName: 'Bahasa Indonesia' },
-  { code: 'it', nativeName: 'Italiano' },
-  { code: 'ja', nativeName: '日本語' },
-  { code: 'ko', nativeName: '한국어' },
-  { code: 'lo', nativeName: 'ລາວ' },
-  { code: 'lv', nativeName: 'Latviešu' },
-  { code: 'ms', nativeName: 'Bahasa Melayu' },
-  { code: 'nl', nativeName: 'Nederlands' },
-  { code: 'no', nativeName: 'Norsk' },
-  { code: 'pl', nativeName: 'Polski' },
-  { code: 'pt', nativeName: 'Português (Brasil)' },
-  { code: 'pt-pt', nativeName: 'Português (Portugal)' },
-  { code: 'ro', nativeName: 'Română' },
-  { code: 'ru', nativeName: 'Русский' },
-  { code: 'si', nativeName: 'සිංහල' },
-  { code: 'sk', nativeName: 'Slovenčina' },
-  { code: 'sl', nativeName: 'Slovenščina' },
-  { code: 'sq', nativeName: 'Shqip' },
-  { code: 'sr', nativeName: 'Srpski' },
-  { code: 'sr-cyrl', nativeName: 'Српски' },
-  { code: 'sv', nativeName: 'Svenska' },
-  { code: 'tr', nativeName: 'Türkçe' },
-  { code: 'uk', nativeName: 'Українська' },
-  { code: 'ur', nativeName: 'اردو' },
-  { code: 'vi', nativeName: 'Tiếng Việt' },
-  { code: 'zh', nativeName: '简体中文' },
-  { code: 'zh-tw', nativeName: '繁體中文' }
-];
-
 var _UI_STRINGS = {
   en: {
     document: 'Document', spreadsheet: 'Spreadsheet', presentation: 'Presentation', markdown: 'Markdown',
@@ -771,13 +723,13 @@ var _UI_STRINGS = {
     saveDeniedMsg: 'Could not save the file.\n\nYou do not have permission to write there, or the file is read-only.',
     saveElsewhereMsg: 'Could not save the file.\n\nThe file is open in another window. Nothing has been saved.',
     saveLockedMsg: 'Could not save the file.\n\nIt may be open in another program.',
-    pdfFontsErrorMsg: 'The PDF could not be created because the app could not prepare its fonts. Try again in a moment. If it keeps failing, restart Euro-Office Lite.',
+    pdfFontsErrorMsg: 'The PDF could not be created because the app could not prepare its fonts. Try again in a moment. If it keeps failing, restart COLite.',
     printError: 'Print failed', printErrorMsg: 'The document could not be printed. Please try again.',
     documents: 'Documents', all: 'All', plainText: 'Plain text', user: 'User', language: 'Language',
     recoveredDocuments: 'Recovered documents', recover: 'Recover', discard: 'Discard', discardAll: 'Discard all',
     recentFiles: 'Recent files', rememberRecent: 'Remember recent files', clearRecent: 'Clear',
-    settings: 'Settings', interfaceLanguage: 'Interface language', spellCheck: 'Spell check',
-    appearance: 'Appearance', themeDark: 'Dark', themeLight: 'Light',
+    settings: 'Settings', interfaceLanguage: 'Interface language', followSystem: 'Follow system', spellCheck: 'Spell check',
+    appearance: 'Appearance', themeDark: 'Dark', themeLight: 'Light', themeSystem: 'System',
     documentsFolder: 'Documents folder', templatesFolder: 'Templates folder',
     chooseFolder: 'Choose…', resetFolder: 'Reset', folderNotSet: 'Not set',
     noRecentFiles: 'No recent files yet', openFailed: 'Could not open file',
@@ -798,10 +750,10 @@ var _UI_STRINGS = {
     addLanguage: 'Add spell check language…',
     addLanguageTitle: 'Add language',
     languageAdded: 'Installed as {lang}. Open a document to check its spelling.',
-    languageAddedRestart: 'Installed as {lang}. Restart Euro-Office Lite to check its spelling: the spell checker loaded its languages when the first document opened.',
+    languageAddedRestart: 'Installed as {lang}. Restart COLite to check its spelling: the spell checker loaded its languages when the first document opened.',
     languageExists: 'A {lang} dictionary is already installed. Replace it with the files you chose?',
     languageReplace: 'Replace', languageKeep: 'Cancel',
-    languageBusy: 'Another Euro-Office Lite window is installing the {detail} dictionary. Wait for it to finish and try again.',
+    languageBusy: 'Another COLite window is installing the {detail} dictionary. Wait for it to finish and try again.',
     languageNotAPair: 'Choose two files: one ending in .aff and one ending in .dic.',
     languageNamesDiffer: 'The two files are for different languages ({detail}). Choose an .aff and a .dic with the same name, for example es_ES.aff and es_ES.dic.',
     languageBadName: 'The file name "{detail}" is not a language code. Rename the files to a code such as fr_FR and try again.',
@@ -829,13 +781,13 @@ var _UI_STRINGS = {
     saveError: 'Error al guardar', saveErrorMsg: 'No se pudo guardar el archivo.\n\nFormato de destino no compatible con este tipo de documento.',
     saveDeniedMsg: 'No se pudo guardar el archivo.\n\nNo tiene permiso para escribir en esa ubicación, o el archivo es de solo lectura.',
     saveElsewhereMsg: 'No se pudo guardar el archivo.\n\nEl archivo está abierto en otra ventana. No se ha guardado nada.',
-    pdfFontsErrorMsg: 'No se pudo crear el PDF porque la aplicación no pudo preparar sus fuentes. Inténtelo de nuevo en un momento. Si sigue fallando, reinicie Euro-Office Lite.',
+    pdfFontsErrorMsg: 'No se pudo crear el PDF porque la aplicación no pudo preparar sus fuentes. Inténtelo de nuevo en un momento. Si sigue fallando, reinicie COLite.',
     printError: 'Error al imprimir', printErrorMsg: 'No se pudo imprimir el documento. Inténtelo de nuevo.',
     documents: 'Documentos', all: 'Todos', plainText: 'Texto plano', user: 'Usuario', language: 'Idioma',
     recoveredDocuments: 'Documentos recuperados', recover: 'Recuperar', discard: 'Descartar', discardAll: 'Descartar todo',
     recentFiles: 'Archivos recientes', rememberRecent: 'Recordar archivos recientes', clearRecent: 'Limpiar',
-    settings: 'Configuración', interfaceLanguage: 'Idioma de la interfaz', spellCheck: 'Corrector ortográfico', addLanguage: 'Añadir idioma del corrector…',
-    appearance: 'Apariencia', themeDark: 'Oscuro', themeLight: 'Claro',
+    settings: 'Configuración', interfaceLanguage: 'Idioma de la interfaz', followSystem: 'Usar el idioma del sistema', spellCheck: 'Corrector ortográfico', addLanguage: 'Añadir idioma del corrector…',
+    appearance: 'Apariencia', themeDark: 'Oscuro', themeLight: 'Claro', themeSystem: 'Sistema',
     documentsFolder: 'Carpeta de documentos', templatesFolder: 'Carpeta de plantillas',
     chooseFolder: 'Elegir…', resetFolder: 'Restablecer', folderNotSet: 'Sin definir',
     noRecentFiles: 'Todavía no hay archivos recientes', openFailed: 'No se pudo abrir el archivo',
@@ -856,7 +808,7 @@ var _UI_STRINGS = {
     addLanguageTitle: 'Añadir idioma',
     languageExists: 'Ya hay un diccionario {lang} instalado. ¿Reemplazarlo por los archivos elegidos?',
     languageReplace: 'Reemplazar', languageKeep: 'Cancelar',
-    languageBusy: 'Otra ventana de Euro-Office Lite está instalando el diccionario {detail}. Espere a que termine y vuelva a intentarlo.',
+    languageBusy: 'Otra ventana de COLite está instalando el diccionario {detail}. Espere a que termine y vuelva a intentarlo.',
     locateLinkedFile: 'Localiza el archivo vinculado'
   },
   fr: {
@@ -878,13 +830,13 @@ var _UI_STRINGS = {
     saveError: 'Erreur de sauvegarde', saveErrorMsg: 'Impossible d\'enregistrer le fichier.\n\nFormat de destination incompatible avec ce type de document.',
     saveDeniedMsg: 'Impossible d\'enregistrer le fichier.\n\nVous n\'avez pas l\'autorisation d\'écrire à cet emplacement, ou le fichier est en lecture seule.',
     saveElsewhereMsg: 'Impossible d\'enregistrer le fichier.\n\nLe fichier est ouvert dans une autre fenêtre. Rien n\'a été enregistré.',
-    pdfFontsErrorMsg: 'Impossible de créer le PDF, car l\'application n\'a pas pu préparer ses polices. Réessayez dans un instant. Si le problème persiste, redémarrez Euro-Office Lite.',
+    pdfFontsErrorMsg: 'Impossible de créer le PDF, car l\'application n\'a pas pu préparer ses polices. Réessayez dans un instant. Si le problème persiste, redémarrez COLite.',
     printError: 'Échec de l\'impression', printErrorMsg: 'Impossible d\'imprimer le document. Veuillez réessayer.',
     documents: 'Documents', all: 'Tous', plainText: 'Texte brut', user: 'Utilisateur', language: 'Langue',
     recoveredDocuments: 'Documents récupérés', recover: 'Récupérer', discard: 'Abandonner', discardAll: 'Tout abandonner',
     recentFiles: 'Fichiers récents', rememberRecent: 'Mémoriser les fichiers récents', clearRecent: 'Effacer',
     settings: 'Paramètres', interfaceLanguage: 'Langue de l\'interface', spellCheck: 'Vérification orthographique', addLanguage: 'Ajouter une langue de vérification…',
-    appearance: 'Apparence', themeDark: 'Sombre', themeLight: 'Clair',
+    appearance: 'Apparence', themeDark: 'Sombre', themeLight: 'Clair', themeSystem: 'Système',
     documentsFolder: 'Dossier des documents', templatesFolder: 'Dossier des modèles',
     chooseFolder: 'Choisir…', resetFolder: 'Réinitialiser', folderNotSet: 'Non défini',
     noRecentFiles: 'Aucun fichier récent pour le moment', openFailed: 'Impossible d\'ouvrir le fichier',
@@ -922,13 +874,13 @@ var _UI_STRINGS = {
     saveError: 'Speicherfehler', saveErrorMsg: 'Die Datei konnte nicht gespeichert werden.\n\nZielformat nicht kompatibel mit diesem Dokumenttyp.',
     saveDeniedMsg: 'Die Datei konnte nicht gespeichert werden.\n\nSie haben keine Schreibberechtigung für diesen Ort, oder die Datei ist schreibgeschützt.',
     saveElsewhereMsg: 'Die Datei konnte nicht gespeichert werden.\n\nDie Datei ist in einem anderen Fenster geöffnet. Es wurde nichts gespeichert.',
-    pdfFontsErrorMsg: 'Das PDF konnte nicht erstellt werden, weil die App ihre Schriftarten nicht vorbereiten konnte. Versuchen Sie es gleich noch einmal. Wenn der Fehler weiterhin auftritt, starten Sie Euro-Office Lite neu.',
+    pdfFontsErrorMsg: 'Das PDF konnte nicht erstellt werden, weil die App ihre Schriftarten nicht vorbereiten konnte. Versuchen Sie es gleich noch einmal. Wenn der Fehler weiterhin auftritt, starten Sie COLite neu.',
     printError: 'Druckfehler', printErrorMsg: 'Das Dokument konnte nicht gedruckt werden. Bitte versuchen Sie es erneut.',
     documents: 'Dokumente', all: 'Alle', plainText: 'Nur Text', user: 'Benutzer', language: 'Sprache',
     recoveredDocuments: 'Wiederhergestellte Dokumente', recover: 'Wiederherstellen', discard: 'Verwerfen', discardAll: 'Alle verwerfen',
     recentFiles: 'Zuletzt verwendete Dateien', rememberRecent: 'Zuletzt verwendete Dateien merken', clearRecent: 'Leeren',
     settings: 'Einstellungen', interfaceLanguage: 'Sprache der Benutzeroberfläche', spellCheck: 'Rechtschreibprüfung', addLanguage: 'Sprache für die Rechtschreibprüfung hinzufügen…',
-    appearance: 'Darstellung', themeDark: 'Dunkel', themeLight: 'Hell',
+    appearance: 'Darstellung', themeDark: 'Dunkel', themeLight: 'Hell', themeSystem: 'System',
     documentsFolder: 'Ordner für Dokumente', templatesFolder: 'Ordner für Vorlagen',
     chooseFolder: 'Auswählen…', resetFolder: 'Zurücksetzen', folderNotSet: 'Nicht festgelegt',
     noRecentFiles: 'Noch keine zuletzt verwendeten Dateien', openFailed: 'Datei konnte nicht geöffnet werden',
@@ -966,13 +918,13 @@ var _UI_STRINGS = {
     saveError: 'Errore di salvataggio', saveErrorMsg: 'Impossibile salvare il file.\n\nFormato di destinazione non compatibile con questo tipo di documento.',
     saveDeniedMsg: 'Impossibile salvare il file.\n\nNon si dispone dell\'autorizzazione a scrivere in questa posizione, oppure il file è di sola lettura.',
     saveElsewhereMsg: 'Impossibile salvare il file.\n\nIl file è aperto in un\'altra finestra. Non è stato salvato nulla.',
-    pdfFontsErrorMsg: 'Impossibile creare il PDF perché l\'app non è riuscita a preparare i suoi caratteri. Riprova tra un momento. Se il problema persiste, riavvia Euro-Office Lite.',
+    pdfFontsErrorMsg: 'Impossibile creare il PDF perché l\'app non è riuscita a preparare i suoi caratteri. Riprova tra un momento. Se il problema persiste, riavvia COLite.',
     printError: 'Errore di stampa', printErrorMsg: 'Impossibile stampare il documento. Riprova.',
     documents: 'Documenti', all: 'Tutti', plainText: 'Testo normale', user: 'Utente', language: 'Lingua',
     recoveredDocuments: 'Documenti recuperati', recover: 'Recupera', discard: 'Scarta', discardAll: 'Scarta tutto',
     recentFiles: 'File recenti', rememberRecent: 'Ricorda i file recenti', clearRecent: 'Cancella',
     settings: 'Impostazioni', interfaceLanguage: 'Lingua dell\'interfaccia', spellCheck: 'Controllo ortografico', addLanguage: 'Aggiungi lingua di controllo ortografico…',
-    appearance: 'Aspetto', themeDark: 'Scuro', themeLight: 'Chiaro',
+    appearance: 'Aspetto', themeDark: 'Scuro', themeLight: 'Chiaro', themeSystem: 'Sistema',
     documentsFolder: 'Cartella dei documenti', templatesFolder: 'Cartella dei modelli',
     chooseFolder: 'Scegli…', resetFolder: 'Ripristina', folderNotSet: 'Non impostata',
     noRecentFiles: 'Nessun file recente', openFailed: 'Impossibile aprire il file',
@@ -1010,13 +962,13 @@ var _UI_STRINGS = {
     saveError: 'Erro ao salvar', saveErrorMsg: 'Não foi possível salvar o arquivo.\n\nFormato de destino não compatível com este tipo de documento.',
     saveDeniedMsg: 'Não foi possível salvar o arquivo.\n\nVocê não tem permissão para gravar nesse local, ou o arquivo é somente leitura.',
     saveElsewhereMsg: 'Não foi possível salvar o arquivo.\n\nO arquivo está aberto em outra janela. Nada foi salvo.',
-    pdfFontsErrorMsg: 'Não foi possível criar o PDF porque o aplicativo não conseguiu preparar suas fontes. Tente novamente em instantes. Se o problema continuar, reinicie o Euro-Office Lite.',
+    pdfFontsErrorMsg: 'Não foi possível criar o PDF porque o aplicativo não conseguiu preparar suas fontes. Tente novamente em instantes. Se o problema continuar, reinicie o COLite.',
     printError: 'Erro ao imprimir', printErrorMsg: 'Não foi possível imprimir o documento. Tente novamente.',
     documents: 'Documentos', all: 'Todos', plainText: 'Texto simples', user: 'Usuário', language: 'Idioma',
     recoveredDocuments: 'Documentos recuperados', recover: 'Recuperar', discard: 'Descartar', discardAll: 'Descartar tudo',
     recentFiles: 'Arquivos recentes', rememberRecent: 'Lembrar arquivos recentes', clearRecent: 'Limpar',
     settings: 'Configurações', interfaceLanguage: 'Idioma da interface', spellCheck: 'Verificação ortográfica', addLanguage: 'Adicionar idioma de verificação ortográfica…',
-    appearance: 'Aparência', themeDark: 'Escuro', themeLight: 'Claro',
+    appearance: 'Aparência', themeDark: 'Escuro', themeLight: 'Claro', themeSystem: 'Sistema',
     documentsFolder: 'Pasta de documentos', templatesFolder: 'Pasta de modelos',
     chooseFolder: 'Escolher…', resetFolder: 'Redefinir', folderNotSet: 'Não definida',
     noRecentFiles: 'Ainda não há arquivos recentes', openFailed: 'Não foi possível abrir o arquivo',
@@ -1054,13 +1006,13 @@ var _UI_STRINGS = {
     saveError: 'Ошибка сохранения', saveErrorMsg: 'Не удалось сохранить файл.\n\nФормат назначения несовместим с этим типом документа.',
     saveDeniedMsg: 'Не удалось сохранить файл.\n\nНет прав на запись в это место, или файл доступен только для чтения.',
     saveElsewhereMsg: 'Не удалось сохранить файл.\n\nФайл открыт в другом окне. Ничего не сохранено.',
-    pdfFontsErrorMsg: 'Не удалось создать PDF, так как приложению не удалось подготовить шрифты. Повторите попытку через несколько секунд. Если ошибка повторится, перезапустите Euro-Office Lite.',
+    pdfFontsErrorMsg: 'Не удалось создать PDF, так как приложению не удалось подготовить шрифты. Повторите попытку через несколько секунд. Если ошибка повторится, перезапустите COLite.',
     printError: 'Ошибка печати', printErrorMsg: 'Не удалось напечатать документ. Повторите попытку.',
     documents: 'Документы', all: 'Все', plainText: 'Обычный текст', user: 'Пользователь', language: 'Язык',
     recoveredDocuments: 'Восстановленные документы', recover: 'Восстановить', discard: 'Отклонить', discardAll: 'Отклонить всё',
     recentFiles: 'Недавние файлы', rememberRecent: 'Запоминать недавние файлы', clearRecent: 'Очистить',
     settings: 'Настройки', interfaceLanguage: 'Язык интерфейса', spellCheck: 'Проверка орфографии', addLanguage: 'Добавить язык проверки орфографии…',
-    appearance: 'Оформление', themeDark: 'Тёмная', themeLight: 'Светлая',
+    appearance: 'Оформление', themeDark: 'Тёмная', themeLight: 'Светлая', themeSystem: 'Системная',
     documentsFolder: 'Папка документов', templatesFolder: 'Папка шаблонов',
     chooseFolder: 'Выбрать…', resetFolder: 'Сбросить', folderNotSet: 'Не задана',
     noRecentFiles: 'Недавних файлов пока нет', openFailed: 'Не удалось открыть файл',
@@ -1098,13 +1050,13 @@ var _UI_STRINGS = {
     saveError: 'Помилка збереження', saveErrorMsg: 'Не вдалося зберегти файл.\n\nФормат призначення несумісний із цим типом документа.',
     saveDeniedMsg: 'Не вдалося зберегти файл.\n\nНемає дозволу на запис у це місце, або файл доступний лише для читання.',
     saveElsewhereMsg: 'Не вдалося зберегти файл.\n\nФайл відкрито в іншому вікні. Нічого не збережено.',
-    pdfFontsErrorMsg: 'Не вдалося створити PDF, оскільки застосунку не вдалося підготувати шрифти. Спробуйте ще раз за мить. Якщо помилка повториться, перезапустіть Euro-Office Lite.',
+    pdfFontsErrorMsg: 'Не вдалося створити PDF, оскільки застосунку не вдалося підготувати шрифти. Спробуйте ще раз за мить. Якщо помилка повториться, перезапустіть COLite.',
     printError: 'Помилка друку', printErrorMsg: 'Не вдалося надрукувати документ. Спробуйте ще раз.',
     documents: 'Документи', all: 'Усі', plainText: 'Звичайний текст', user: 'Користувач', language: 'Мова',
     recoveredDocuments: 'Відновлені документи', recover: 'Відновити', discard: 'Відхилити', discardAll: 'Відхилити все',
     recentFiles: 'Нещодавні файли', rememberRecent: 'Запам\'ятовувати нещодавні файли', clearRecent: 'Очистити',
     settings: 'Налаштування', interfaceLanguage: 'Мова інтерфейсу', spellCheck: 'Перевірка правопису', addLanguage: 'Додати мову перевірки правопису…',
-    appearance: 'Оформлення', themeDark: 'Темна', themeLight: 'Світла',
+    appearance: 'Оформлення', themeDark: 'Темна', themeLight: 'Світла', themeSystem: 'Системна',
     documentsFolder: 'Папка документів', templatesFolder: 'Папка шаблонів',
     chooseFolder: 'Вибрати…', resetFolder: 'Скинути', folderNotSet: 'Не задано',
     noRecentFiles: 'Нещодавніх файлів поки немає', openFailed: 'Не вдалося відкрити файл',
@@ -1142,13 +1094,13 @@ var _UI_STRINGS = {
     saveError: '保存错误', saveErrorMsg: '无法保存文件。\n\n目标格式与此文档类型不兼容。',
     saveDeniedMsg: '无法保存文件。\n\n您没有写入该位置的权限，或该文件为只读。',
     saveElsewhereMsg: '无法保存文件。\n\n该文件已在另一个窗口中打开。未保存任何内容。',
-    pdfFontsErrorMsg: '无法创建 PDF，因为应用无法准备字体。请稍后重试。如果问题仍然存在，请重新启动 Euro-Office Lite。',
+    pdfFontsErrorMsg: '无法创建 PDF，因为应用无法准备字体。请稍后重试。如果问题仍然存在，请重新启动 COLite。',
     printError: '打印错误', printErrorMsg: '无法打印文档。请重试。',
     documents: '文档', all: '所有文件', plainText: '纯文本', user: '用户', language: '语言',
     recoveredDocuments: '已恢复的文档', recover: '恢复', discard: '丢弃', discardAll: '全部丢弃',
     recentFiles: '最近的文件', rememberRecent: '记住最近的文件', clearRecent: '清除',
     settings: '设置', interfaceLanguage: '界面语言', spellCheck: '拼写检查', addLanguage: '添加拼写检查语言…',
-    appearance: '外观', themeDark: '深色', themeLight: '浅色',
+    appearance: '外观', themeDark: '深色', themeLight: '浅色', themeSystem: '系统',
     documentsFolder: '文档文件夹', templatesFolder: '模板文件夹',
     chooseFolder: '选择…', resetFolder: '重置', folderNotSet: '未设置',
     noRecentFiles: '暂无最近的文件', openFailed: '无法打开文件',
@@ -1165,7 +1117,24 @@ var _UI_STRINGS = {
     noteSeparatorNoNotes: '该文档尚无脚注或尾注。请先插入一条脚注或尾注：在此之前，分隔线不会保存到文件中。',
     noteSeparatorAlready: '该文档的脚注/尾注分隔线已经移除。',
     noteSeparatorAlreadyPresent: '此文档已有脚注/尾注分隔线。',
-    noteSeparatorFailed: '无法更改脚注/尾注分隔线。'
+    noteSeparatorFailed: '无法更改脚注/尾注分隔线。',
+    markdown: 'Markdown',
+    followSystem: '跟随系统',
+    saveLockedMsg: '无法保存文件。\n\n该文件可能已在其他程序中打开。',
+    addLanguageTitle: '添加语言',
+    languageAdded: '已安装 {lang} 词典。打开文档即可检查拼写。',
+    languageAddedRestart: '已安装 {lang} 词典。拼写检查器已在打开第一个文档时加载语言。请重启 COLite 后使用新词典。',
+    languageExists: '已安装 {lang} 词典。要用选中的文件替换它吗？',
+    languageReplace: '替换',
+    languageKeep: '取消',
+    languageBusy: '另一个 COLite 窗口正在安装 {detail} 词典。请等待安装完成后重试。',
+    languageNotAPair: '请选择两个文件，扩展名分别为 .aff 和 .dic。',
+    languageNamesDiffer: '这两个文件对应不同的语言（{detail}）。请选择同名的 .aff 和 .dic 文件，例如 es_ES.aff 和 es_ES.dic。',
+    languageBadName: '文件名“{detail}”不符合语言代码格式。请用 fr_FR 等语言代码重命名两个文件后重试。',
+    languageUnknown: '拼写检查器不支持语言代码 {detail}。请用受支持的语言代码（如 fr_FR）重命名两个文件后重试。',
+    languageNotADictionary: '{detail} 不是有效的 Hunspell 词典文件。文件为空、是网页或不是文本文件。',
+    languageFailed: '无法安装词典：{detail}',
+    locateLinkedFile: '定位链接文件'
   },
   ja: {
     document: 'ドキュメント', spreadsheet: 'スプレッドシート', presentation: 'プレゼンテーション',
@@ -1186,13 +1155,13 @@ var _UI_STRINGS = {
     saveError: '保存エラー', saveErrorMsg: 'ファイルを保存できませんでした。\n\n対象の形式はこのドキュメントタイプと互換性がありません。',
     saveDeniedMsg: 'ファイルを保存できませんでした。\n\nその場所への書き込み権限がないか、ファイルが読み取り専用です。',
     saveElsewhereMsg: 'ファイルを保存できませんでした。\n\nこのファイルは別のウィンドウで開かれています。何も保存されていません。',
-    pdfFontsErrorMsg: 'アプリがフォントを準備できなかったため、PDF を作成できませんでした。しばらくしてからもう一度お試しください。問題が解決しない場合は、Euro-Office Lite を再起動してください。',
+    pdfFontsErrorMsg: 'アプリがフォントを準備できなかったため、PDF を作成できませんでした。しばらくしてからもう一度お試しください。問題が解決しない場合は、COLite を再起動してください。',
     printError: '印刷エラー', printErrorMsg: 'ドキュメントを印刷できませんでした。もう一度お試しください。',
     documents: 'ドキュメント', all: 'すべて', plainText: 'プレーンテキスト', user: 'ユーザー', language: '言語',
     recoveredDocuments: '復元されたドキュメント', recover: '復元', discard: '破棄', discardAll: 'すべて破棄',
     recentFiles: '最近使用したファイル', rememberRecent: '最近使用したファイルを記憶する', clearRecent: 'クリア',
     settings: '設定', interfaceLanguage: '表示言語', spellCheck: 'スペルチェック', addLanguage: 'スペルチェックの言語を追加…',
-    appearance: '外観', themeDark: 'ダーク', themeLight: 'ライト',
+    appearance: '外観', themeDark: 'ダーク', themeLight: 'ライト', themeSystem: 'システム',
     documentsFolder: 'ドキュメントのフォルダー', templatesFolder: 'テンプレートのフォルダー',
     chooseFolder: '選択…', resetFolder: 'リセット', folderNotSet: '未設定',
     noRecentFiles: '最近使用したファイルはありません', openFailed: 'ファイルを開けませんでした',
@@ -1209,40 +1178,232 @@ var _UI_STRINGS = {
     noteSeparatorNoNotes: 'このドキュメントにはまだ脚注も文末脚注もありません。先に注を挿入してください。それまで区切り線はファイルに保存されません。',
     noteSeparatorAlready: 'このドキュメントの注の区切り線はすでに削除されています。',
     noteSeparatorAlreadyPresent: 'この文書にはすでに注の区切り線があります。',
-    noteSeparatorFailed: '注の区切り線を変更できませんでした。'
+    noteSeparatorFailed: '注の区切り線を変更できませんでした。',
+    markdown: 'Markdown',
+    followSystem: 'システム設定に従う',
+    saveLockedMsg: 'ファイルを保存できませんでした。\n\n別のプログラムで開かれている可能性があります。',
+    addLanguageTitle: '言語を追加',
+    languageAdded: '{lang} の辞書をインストールしました。ドキュメントを開くとスペルチェックを利用できます。',
+    languageAddedRestart: '{lang} の辞書をインストールしました。スペルチェックの言語は最初のドキュメントを開いたときに読み込まれるため、COLite を再起動してください。',
+    languageExists: '{lang} の辞書はすでにインストールされています。選択したファイルで置き換えますか？',
+    languageReplace: '置き換える',
+    languageKeep: 'キャンセル',
+    languageBusy: '別の COLite ウィンドウで {detail} の辞書をインストール中です。完了してからもう一度お試しください。',
+    languageNotAPair: '拡張子が .aff と .dic のファイルを 1 つずつ選択してください。',
+    languageNamesDiffer: '2 つのファイルの言語が異なります（{detail}）。es_ES.aff と es_ES.dic のように、拡張子以外が同じ名前のファイルを選択してください。',
+    languageBadName: 'ファイル名「{detail}」が言語コードの形式と一致しません。fr_FR などの言語コードに変更してから、もう一度お試しください。',
+    languageUnknown: 'スペルチェックは言語コード {detail} に対応していません。両方のファイルを fr_FR などの対応する言語コードに変更してから、もう一度お試しください。',
+    languageNotADictionary: '{detail} は有効な Hunspell 辞書ファイルではありません。空のファイル、ウェブページ、またはテキスト以外のファイルです。',
+    languageFailed: '辞書をインストールできませんでした：{detail}',
+    locateLinkedFile: 'リンク先のファイルを探す'
+  },
+  'zh-tw': {
+    document: '文件',
+    spreadsheet: '試算表',
+    presentation: '簡報',
+    markdown: 'Markdown',
+    export: '匯出',
+    openFile: '開啟檔案',
+    editPdf: '編輯 PDF',
+    newDocument: '新增文件',
+    newSpreadsheet: '新增試算表',
+    newPresentation: '新增簡報',
+    unsavedChanges: '尚未儲存的變更',
+    newFromTemplate: '從範本新增…',
+    templates: '範本',
+    dmabufSetting: '硬體加速',
+    dmabufAuto: '自動',
+    dmabufOn: '開啟',
+    dmabufOff: '關閉',
+    dmabufRestart: '重新啟動應用程式後生效。',
+    dmabufEnvSet: '啟動時已設定 WEBKIT_DISABLE_DMABUF_RENDERER，應用程式會使用該值。',
+    titleBarSetting: '標題列',
+    titleBarApp: '由應用程式繪製',
+    titleBarSystem: '由系統繪製',
+    titleBarNone: '無',
+    titleBarRestart: '重新啟動應用程式後生效。',
+    titleBarGnome: '在 GNOME 中，選取此選項後可能無法拖曳視窗。',
+    titleBarOverride: '啟動時已指定 --system-title-bar、--no-title-bar 或 EURO_OFFICE_LITE_TITLE_BAR，應用程式會使用該選項。',
+    openNewWindowFailedMsg: '無法在新視窗中開啟檔案。現有文件保持原狀。',
+    openElsewhereMsg: '此檔案已在另一個視窗開啟。請切換至該視窗繼續編輯。',
+    unsavedDiscardClose: '目前的文件有尚未儲存的變更。要捨棄變更並關閉嗎？',
+    saveError: '儲存錯誤',
+    saveErrorMsg: '無法儲存檔案。\n\n目標格式與此文件類型不相容。',
+    saveDeniedMsg: '無法儲存檔案。\n\n您沒有該位置的寫入權限，或此檔案為唯讀。',
+    saveElsewhereMsg: '無法儲存檔案。\n\n此檔案已在另一個視窗開啟，本次變更未寫入。',
+    saveLockedMsg: '無法儲存檔案。\n\n此檔案可能已在其他程式中開啟。',
+    pdfFontsErrorMsg: '無法準備建立 PDF 所需的字型。請稍後再試。如果問題持續發生，請重新啟動 COLite。',
+    printError: '列印失敗',
+    printErrorMsg: '無法列印文件，請再試一次。',
+    documents: '文件',
+    all: '所有檔案',
+    plainText: '純文字',
+    user: '使用者',
+    language: '語言',
+    recoveredDocuments: '已復原的文件',
+    recover: '復原',
+    discard: '捨棄',
+    discardAll: '全部捨棄',
+    recentFiles: '最近使用的檔案',
+    rememberRecent: '記住最近使用的檔案',
+    clearRecent: '清除',
+    settings: '設定',
+    interfaceLanguage: '介面語言',
+    followSystem: '跟隨系統',
+    spellCheck: '拼字檢查',
+    appearance: '外觀',
+    themeDark: '深色',
+    themeLight: '淺色', themeSystem: '系統',
+    documentsFolder: '文件資料夾',
+    templatesFolder: '範本資料夾',
+    chooseFolder: '選擇…',
+    resetFolder: '重設',
+    folderNotSet: '尚未設定',
+    noRecentFiles: '沒有最近使用的檔案',
+    openFailed: '無法開啟檔案',
+    openFailedMsg: '無法開啟檔案。檔案可能已移動、重新命名或刪除。',
+    openErrorMsg: '無法開啟檔案。檔案格式無效或檔案已損毀。',
+    openingFile: '正在開啟 {name}…',
+    preparingFonts: '正在準備字型…',
+    creatingDocument: '正在建立文件…',
+    removeNoteSeparator: '註腳和章節附註分隔線',
+    noteSeparator: '註腳和章節附註分隔線',
+    noteSeparatorConfirm: '要移除此文件中的註腳和章節附註分隔線嗎？儲存後便會移除這些附註上方的橫線。',
+    noteSeparatorConfirmRestore: '此文件的註腳和章節附註分隔線已移除。要還原嗎？',
+    noteSeparatorSaveFirst: '請先儲存文件，再變更分隔線。系統會直接修改磁碟上的檔案。',
+    noteSeparatorNoFile: '請先將文件另存為 .docx 檔案，再變更分隔線。',
+    noteSeparatorNotDocx: '只有 .docx 文件可以變更註腳和章節附註分隔線。',
+    noteSeparatorNoNotes: '此文件尚無註腳或章節附註。請先插入一則附註，才能儲存分隔線。',
+    noteSeparatorAlready: '此文件已移除分隔線。',
+    noteSeparatorAlreadyPresent: '此文件已有分隔線。',
+    noteSeparatorFailed: '無法變更分隔線。',
+    addLanguage: '新增拼字檢查語言…',
+    addLanguageTitle: '新增語言',
+    languageAdded: '已安裝 {lang} 字典。開啟文件即可檢查拼字。',
+    languageAddedRestart: '已安裝 {lang} 字典。拼字檢查程式會在開啟第一份文件時載入語言，請重新啟動 COLite 以使用新字典。',
+    languageExists: '已安裝 {lang} 字典。要以選取的檔案取代它嗎？',
+    languageReplace: '取代',
+    languageKeep: '取消',
+    languageBusy: '另一個 COLite 視窗正在安裝 {detail} 字典。請等安裝完成後再試。',
+    languageNotAPair: '請選取兩個檔案，副檔名分別為 .aff 和 .dic。',
+    languageNamesDiffer: '兩個檔案適用於不同語言（{detail}）。請選取同名的 .aff 和 .dic 檔案，例如 es_ES.aff 和 es_ES.dic。',
+    languageBadName: '檔名「{detail}」不符合語言代碼格式。請以 fr_FR 等語言代碼重新命名檔案後再試。',
+    languageUnknown: '拼字檢查程式不支援語言代碼 {detail}。請以支援的語言代碼（如 fr_FR）重新命名兩個檔案後再試。',
+    languageNotADictionary: '{detail} 不是有效的 Hunspell 字典檔。該檔案可能是空白檔案、網頁，或並非文字檔。',
+    languageFailed: '無法安裝字典：{detail}',
+    locateLinkedFile: '尋找連結的檔案'
+  },
+  ko: {
+    document: '문서',
+    spreadsheet: '스프레드시트',
+    presentation: '프레젠테이션',
+    markdown: 'Markdown',
+    export: '내보내기',
+    openFile: '파일 열기',
+    editPdf: 'PDF 편집',
+    newDocument: '새 문서',
+    newSpreadsheet: '새 스프레드시트',
+    newPresentation: '새 프레젠테이션',
+    unsavedChanges: '저장하지 않은 변경 사항',
+    newFromTemplate: '서식 파일로 새로 만들기…',
+    templates: '서식 파일',
+    dmabufSetting: '하드웨어 가속',
+    dmabufAuto: '자동',
+    dmabufOn: '켜기',
+    dmabufOff: '끄기',
+    dmabufRestart: '앱을 다시 시작하면 적용됩니다.',
+    dmabufEnvSet: '앱을 시작할 때 지정한 WEBKIT_DISABLE_DMABUF_RENDERER 값이 적용됩니다.',
+    titleBarSetting: '제목 표시줄',
+    titleBarApp: '앱에서 표시',
+    titleBarSystem: '시스템에서 표시',
+    titleBarNone: '없음',
+    titleBarRestart: '앱을 다시 시작하면 적용됩니다.',
+    titleBarGnome: 'GNOME에서 이 옵션을 사용하면 창을 끌어 이동하지 못할 수 있습니다.',
+    titleBarOverride: '앱을 시작할 때 지정한 --system-title-bar, --no-title-bar 또는 EURO_OFFICE_LITE_TITLE_BAR 설정이 적용됩니다.',
+    openNewWindowFailedMsg: '새 창에서 파일을 열 수 없습니다. 현재 문서는 변경되지 않았습니다.',
+    openElsewhereMsg: '이 파일은 이미 다른 창에서 열려 있습니다. 해당 창으로 이동하여 작업하세요.',
+    unsavedDiscardClose: '현재 문서에 저장하지 않은 변경 사항이 있습니다. 변경 사항을 버리고 닫으시겠습니까?',
+    saveError: '저장 오류',
+    saveErrorMsg: '파일을 저장할 수 없습니다.\n\n대상 형식이 이 문서 유형과 호환되지 않습니다.',
+    saveDeniedMsg: '파일을 저장할 수 없습니다.\n\n해당 위치에 쓸 권한이 없거나 파일이 읽기 전용입니다.',
+    saveElsewhereMsg: '파일을 저장할 수 없습니다.\n\n다른 창에서 열려 있는 파일입니다. 변경 사항은 저장되지 않았습니다.',
+    saveLockedMsg: '파일을 저장할 수 없습니다.\n\n다른 프로그램에서 파일을 열었을 수 있습니다.',
+    pdfFontsErrorMsg: '글꼴을 준비하지 못해 PDF를 만들 수 없습니다. 잠시 후 다시 시도하세요. 문제가 계속되면 COLite를 다시 시작하세요.',
+    printError: '인쇄 실패',
+    printErrorMsg: '문서를 인쇄할 수 없습니다. 다시 시도하세요.',
+    documents: '문서',
+    all: '모든 파일',
+    plainText: '일반 텍스트',
+    user: '사용자',
+    language: '언어',
+    recoveredDocuments: '복구된 문서',
+    recover: '복구',
+    discard: '버리기',
+    discardAll: '모두 버리기',
+    recentFiles: '최근 파일',
+    rememberRecent: '최근 파일 기억',
+    clearRecent: '지우기',
+    settings: '설정',
+    interfaceLanguage: '인터페이스 언어',
+    followSystem: '시스템 언어 사용',
+    spellCheck: '맞춤법 검사',
+    appearance: '모양',
+    themeDark: '어둡게',
+    themeLight: '밝게', themeSystem: '시스템',
+    documentsFolder: '문서 폴더',
+    templatesFolder: '서식 파일 폴더',
+    chooseFolder: '선택…',
+    resetFolder: '초기화',
+    folderNotSet: '설정되지 않음',
+    noRecentFiles: '최근 파일이 없습니다',
+    openFailed: '파일을 열 수 없음',
+    openFailedMsg: '파일을 열 수 없습니다. 파일이 이동 또는 삭제되었거나 이름이 변경되었을 수 있습니다.',
+    openErrorMsg: '파일을 열 수 없습니다. 올바른 문서가 아니거나 파일이 손상되었습니다.',
+    openingFile: '{name} 여는 중…',
+    preparingFonts: '글꼴 준비 중…',
+    creatingDocument: '문서 만드는 중…',
+    removeNoteSeparator: '각주 및 미주 구분선',
+    noteSeparator: '각주 및 미주 구분선',
+    noteSeparatorConfirm: '이 문서에서 각주와 미주 구분선을 제거하시겠습니까? 저장된 파일의 각주와 미주 위에 있는 선이 제거됩니다.',
+    noteSeparatorConfirmRestore: '이 문서에서 구분선이 제거되었습니다. 복원하시겠습니까?',
+    noteSeparatorSaveFirst: '구분선을 변경하기 전에 문서를 저장하세요. 변경 사항은 디스크의 파일에 직접 적용됩니다.',
+    noteSeparatorNoFile: '구분선을 변경하기 전에 문서를 .docx 파일로 저장하세요.',
+    noteSeparatorNotDocx: '각주 및 미주 구분선은 .docx 문서에서만 변경할 수 있습니다.',
+    noteSeparatorNoNotes: '문서에 각주나 미주가 없습니다. 각주나 미주를 삽입한 후에 구분선을 저장할 수 있습니다.',
+    noteSeparatorAlready: '이 문서의 구분선이 이미 제거되었습니다.',
+    noteSeparatorAlreadyPresent: '이 문서에 이미 구분선이 있습니다.',
+    noteSeparatorFailed: '구분선을 변경할 수 없습니다.',
+    addLanguage: '맞춤법 검사 언어 추가…',
+    addLanguageTitle: '언어 추가',
+    languageAdded: '{lang} 사전을 설치했습니다. 문서를 열면 맞춤법 검사를 사용할 수 있습니다.',
+    languageAddedRestart: '{lang} 사전을 설치했습니다. 맞춤법 검사 언어는 첫 문서를 열 때 불러오므로 COLite를 다시 시작하세요.',
+    languageExists: '{lang} 사전이 이미 설치되어 있습니다. 선택한 파일로 교체하시겠습니까?',
+    languageReplace: '교체',
+    languageKeep: '취소',
+    languageBusy: '다른 COLite 창에서 {detail} 사전을 설치하고 있습니다. 설치가 끝나면 다시 시도하세요.',
+    languageNotAPair: '확장자가 .aff와 .dic인 파일을 하나씩 선택하세요.',
+    languageNamesDiffer: '두 파일의 언어가 서로 다릅니다({detail}). es_ES.aff와 es_ES.dic처럼 확장자를 제외한 이름이 같은 파일을 선택하세요.',
+    languageBadName: '파일 이름 “{detail}”의 형식이 언어 코드와 일치하지 않습니다. fr_FR과 같은 언어 코드로 파일 이름을 바꾼 뒤 다시 시도하세요.',
+    languageUnknown: '맞춤법 검사에서 {detail} 언어 코드를 지원하지 않습니다. fr_FR과 같이 지원되는 언어 코드로 두 파일의 이름을 바꾼 뒤 다시 시도하세요.',
+    languageNotADictionary: '{detail} 파일은 올바른 Hunspell 사전 파일이 아닙니다. 비어 있거나 웹 페이지이거나 텍스트 파일이 아닙니다.',
+    languageFailed: '사전을 설치할 수 없습니다. {detail}',
+    locateLinkedFile: '연결된 파일 찾기'
   }
 };
 
-function _detectLang() {
-  var stored = localStorage.getItem('eo-ui-lang');
-  if (stored) return stored;
-  var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
-  var found = null;
-  for (var i = 0; i < _SUPPORTED_LANGS.length; i++) {
-    if (_SUPPORTED_LANGS[i].code === nav) { found = _SUPPORTED_LANGS[i]; break; }
-  }
-  if (!found) {
-    var prefix = nav.split('-')[0];
-    for (var i = 0; i < _SUPPORTED_LANGS.length; i++) {
-      if (_SUPPORTED_LANGS[i].code === prefix) { found = _SUPPORTED_LANGS[i]; break; }
-    }
-  }
-  var detected = found ? found.code : 'en';
-  return detected;
-}
-
+Object.keys(_UI_STRINGS).forEach(function(code) {
+  _UI_STRINGS[code].htmlWorkbench = ({en:'HTML Workbench',es:'Taller HTML',fr:'Atelier HTML',de:'HTML-Werkstatt',it:'Laboratorio HTML',pt:'Oficina HTML',ru:'Мастерская HTML',uk:'Майстерня HTML',zh:'HTML 工作台','zh-tw':'HTML 工作台',ja:'HTML ワークベンチ',ko:'HTML 워크벤치'})[code] || 'HTML Workbench';
+});
 function _t(key) {
   var lang = window._eoCurrentLang || 'en';
   var strings = _UI_STRINGS[lang] || _UI_STRINGS['en'] || {};
   return strings[key] || (_UI_STRINGS['en'] && _UI_STRINGS['en'][key]) || key;
 }
 
-window._eoCurrentLang = _detectLang();
+window._eoCurrentLang = window.EoUiLanguage.resolve(window.EoUiLanguage.preference());
 window._t = _t;
-window._SUPPORTED_LANGS = _SUPPORTED_LANGS;
 window._eoSetLang = function(code) {
-  window._eoCurrentLang = code;
-  localStorage.setItem('eo-ui-lang', code);
+  window._eoCurrentLang = window.EoUiLanguage.resolve(window.EoUiLanguage.setPreference(code));
 };
 
 // ── end i18n ──
@@ -1295,7 +1456,9 @@ function _eoPdfChanges(ref) {
 var EO_PDF_SAVE_FILTERS = [{ name: 'PDF', extensions: ['pdf'] }];
 
 async function _eoPickPdfTarget() {
-  return invoke('pick_save_target', { filters: EO_PDF_SAVE_FILTERS, requestedExt: 'pdf' });
+  return invoke('pick_save_target', {
+    filters: EO_PDF_SAVE_FILTERS, requestedExt: 'pdf', uiLanguage: window._eoCurrentLang
+  });
 }
 
 // Saves the open PDF, over itself or, for Save As, where the user picks. Ends
@@ -2359,10 +2522,13 @@ function _eoOnSettingsOutsideClick(event) {
 // The start screen's own light or dark look. Only the start screen uses it:
 // the editors keep their own theme.
 var EO_THEME_KEY = 'eo-start-theme';
+var _eoThemeChoice = 'dark';
+var _eoSystemTheme = null;
 
 function _eoStoredTheme() {
   try {
-    return localStorage.getItem(EO_THEME_KEY) === 'light' ? 'light' : 'dark';
+    var theme = localStorage.getItem(EO_THEME_KEY);
+    return theme === 'light' || theme === 'system' ? theme : 'dark';
   } catch (e) {
     return 'dark';
   }
@@ -2370,13 +2536,16 @@ function _eoStoredTheme() {
 
 function _eoApplyTheme(theme) {
   var root = document.documentElement;
-  if (root && root.dataset) root.dataset.theme = theme;
+  var resolved = theme === 'system' ?
+    (_eoSystemTheme && _eoSystemTheme.matches ? 'dark' : 'light') : theme;
+  if (root && root.dataset) root.dataset.theme = resolved;
   document.querySelectorAll('[data-theme-choice]').forEach(function(button) {
     button.setAttribute('aria-pressed', String(button.dataset.themeChoice === theme));
   });
 }
 
 function _eoChooseTheme(theme) {
+  _eoThemeChoice = theme;
   try {
     localStorage.setItem(EO_THEME_KEY, theme);
   } catch (e) {
@@ -2386,7 +2555,19 @@ function _eoChooseTheme(theme) {
 }
 
 function _eoInitThemeChoice() {
-  _eoApplyTheme(_eoStoredTheme());
+  _eoThemeChoice = _eoStoredTheme();
+  if (!_eoSystemTheme && window.matchMedia) {
+    _eoSystemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+    var onSystemThemeChange = function() {
+      if (_eoThemeChoice === 'system') _eoApplyTheme('system');
+    };
+    if (_eoSystemTheme.addEventListener) {
+      _eoSystemTheme.addEventListener('change', onSystemThemeChange);
+    } else if (_eoSystemTheme.addListener) {
+      _eoSystemTheme.addListener(onSystemThemeChange);
+    }
+  }
+  _eoApplyTheme(_eoThemeChoice);
   document.querySelectorAll('[data-theme-choice]').forEach(function(button) {
     button.addEventListener('click', function() { _eoChooseTheme(button.dataset.themeChoice); });
   });
@@ -3784,7 +3965,7 @@ window.AscDesktopEditor = {
         // The backend opens the dialog: where it starts after a recovery and
         // the extension the chosen name gets are decided there.
         var filters = _eoSaveAsFilters(docType, requestedExt, currentName, _isLinux);
-        var pickArgs = { filters: filters, requestedExt: requestedExt };
+        var pickArgs = { filters: filters, requestedExt: requestedExt, uiLanguage: window._eoCurrentLang };
         var suggestedName = current ? null : _eoSuggestedSaveName(filters);
         if (suggestedName) pickArgs.suggestedName = suggestedName;
         var target = await invoke('pick_save_target', pickArgs);
@@ -4385,6 +4566,13 @@ listen('confirm-close', async () => {
 });
 
 async function _eoOpenGranted(file) {
+  if (/\.html?$/i.test(file.name)) {
+    if (_eoHasUnsavedChanges() && !(await window.__TAURI__.dialog.confirm(_t('unsavedDiscardClose'),{title:_t('unsavedChanges'),kind:'warning'}))) return;
+    await invoke('close_document');
+    _eoLeavingForMarkdown = true;
+    window.location.href = 'compiler/workbench.html?token=' + encodeURIComponent(file.token);
+    return;
+  }
   if (_eoIsMarkdownPath(file.name)) {
     _eoOpenMarkdown(file);
     return;

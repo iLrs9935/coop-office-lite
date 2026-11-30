@@ -1,0 +1,26 @@
+{
+  "ok": true,
+  "checks": [
+    "Session/version rejects stale object edits",
+    "Native undo and redo restore geometry",
+    "Typed property values and canvas arrow keys retain keyboard focus",
+    "Coordinate round trips across zoom and all page rotations",
+    "Pointer drag commits once and preserves other objects",
+    "Resize, rotate, align and equal spacing use native transactions",
+    "Duplicate, delete and editor lock",
+    "Clipboard captures objects before the source is deleted",
+    "Marquee and Shift selection include mixed native objects",
+    "Workspace grouping, multi-object move and one-step undo",
+    "Layer changes preserve object identity and undo order",
+    "Resize handles and rotation handle commit native geometry",
+    "Double click enters native text editing and keyboard input persists",
+    "Page snapping and its guide match the committed position",
+    "Ruler drag creates and removes workspace guides",
+    "Image replacement preserves sibling instance resource",
+    "Canvas colours follow light, dark and system editor appearance",
+    "Canvas wheel scrolling uses the native PDF viewport"
+  ],
+  "objects": 10,
+  "changes_bytes": 49577,
+  "errors": []
+}

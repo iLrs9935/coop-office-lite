@@ -530,7 +530,7 @@ pub fn convert_params_xml(
 // x2t 10 writes "<this name>/<x2t version>" into what it saves: <Application>
 // in docProps/app.xml, meta:generator in ODF and /Producer and /Creator in PDF.
 // It reads the name from the APPLICATION_NAME variable, "ONLYOFFICE" without it.
-pub const APPLICATION_NAME: &str = "Euro-Office-Lite";
+pub const APPLICATION_NAME: &str = "COLite";
 
 // The variables every x2t run gets, on every platform.
 pub fn x2t_common_env() -> Vec<(&'static str, std::ffi::OsString)> {

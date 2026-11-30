@@ -270,7 +270,7 @@ const commonEnv = {
   APP_COPYRIGHT: 'Copyright (C) Euro-Office contributors. All rights reserved',
   BUILD_ROOT: buildRoot,
   COMPANY_NAME: 'Euro-Office',
-  PRODUCT_NAME: 'Euro-Office Lite',
+  PRODUCT_NAME: 'COLite',
   PUBLISHER_NAME: 'Euro-Office contributors',
   PUBLISHER_URL: 'https://github.com/delmarguillen/euro-office-lite',
   SYSTEM_ENCODING: 'utf8',
@@ -384,9 +384,20 @@ for (const editor of [
 await removeUnusedFrontendFiles(buildRoot);
 
 await mkdir(outputRoot, { recursive: true });
+for (const file of ['workbench.html','workbench.js','workbench.css','i18n.json']) {
+  await copyRequired(path.join(projectRoot,'src','compiler',file),path.join(outputRoot,'compiler',file));
+}
 await copyRequired(
   path.join(projectRoot, 'src', 'index.html'),
   path.join(outputRoot, 'index.html'),
+);
+await copyRequired(
+  path.join(projectRoot, 'src', 'editor-locale-overrides.json'),
+  path.join(outputRoot, 'editor-locale-overrides.json'),
+);
+await copyRequired(
+  path.join(projectRoot, 'src', 'ui-language.js'),
+  path.join(outputRoot, 'ui-language.js'),
 );
 await copyRequired(
   path.join(projectRoot, 'src', 'bridge.js'),
@@ -407,6 +418,7 @@ await copyRequired(
 await cp(path.join(projectRoot, 'src', 'markdown'), path.join(outputRoot, 'markdown'), {
   recursive: true,
 });
+await cp(path.join(projectRoot, 'src', 'pdf-canvas'), path.join(outputRoot, 'pdf-canvas'), { recursive: true });
 await cp(path.join(projectRoot, 'src', 'fonts'), path.join(outputRoot, 'fonts'), {
   recursive: true,
 });

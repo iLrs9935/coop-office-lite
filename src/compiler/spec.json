@@ -1,0 +1,265 @@
+{
+  "version": "1.0.0",
+  "name": "COLite HTML Document Compiler",
+  "targets": [
+    "pdf",
+    "docx",
+    "pptx",
+    "xlsx",
+    "md"
+  ],
+  "source": "Standard HTML5 and CSS; UTF-8",
+  "offline": {
+    "scripts": "removed; document JavaScript is disabled",
+    "network": "blocked; HTTPS hyperlinks remain document links",
+    "resources": "relative local image/font/CSS files confined to the authorized base directory, or base64 image/font data URLs",
+    "limits": {
+      "html_bytes": 16777216,
+      "resource_bytes": 20971520,
+      "compile_timeout_seconds": 120
+    }
+  },
+  "options": {
+    "page": {
+      "size": [
+        "A4",
+        "A3",
+        "Letter"
+      ],
+      "orientation": [
+        "portrait",
+        "landscape"
+      ],
+      "margin": "CSS length or 1–4 lengths",
+      "width_mm": "optional custom page width",
+      "height_mm": "optional custom page height"
+    },
+    "overwrite": "false by default; every output is published independently"
+  },
+  "extensions": {
+    "data-colite-slide": "Slide root; optional descriptive name. Standard HTML without slide roots becomes one slide.",
+    "data-colite-sheet": "Worksheet name on a table or a container of tables. No tables => XLSX fails explicitly.",
+    "data-colite-type": "text | number | boolean | date (ISO 8601). Default inference: numbers and booleans, otherwise text.",
+    "data-colite-formula": "Native Excel formula, optional leading =. No external workbook/DDE/network functions.",
+    "data-colite-value": "Optional formula cache, typed using data-colite-type or inferred from cell text. Missing caches are zero/empty; opening requests recalculation.",
+    "data-colite-cell-format": "Native Excel number format, e.g. #,##0.00 or yyyy-mm-dd.",
+    "data-colite-page-break": "before | after | both | true; Word and PDF page breaks.",
+    "data-colite-target": "Comma-separated target names; excludes this subtree from other outputs.",
+    "data-colite-shape": "PPTX native rect | roundRect | ellipse | triangle | line.",
+    "data-colite-raster": "Explicit local visual fallback; element becomes an image in DOCX/PPTX.",
+    "data-colite-width": "PPTX slide width in CSS pixels, 100–4096; CSS width is also accepted.",
+    "data-colite-height": "PPTX slide height in CSS pixels, 100–4096; CSS height is also accepted.",
+    "data-colite-chart": "Reserved; currently warns and preserves adjacent tabular/text data; no native chart generated."
+  },
+  "targets_detail": {
+    "pdf": {
+      "elements": [
+        "headings h1-h6",
+        "paragraphs",
+        "ordered/unordered lists",
+        "tables",
+        "images",
+        "hyperlinks",
+        "bold/italic/underline",
+        "font family/size/color",
+        "text alignment"
+      ],
+      "styles": [
+        "System WebKit CSS",
+        "@page size/margins",
+        "print CSS",
+        "backgrounds/borders",
+        "SVG/local images",
+        "@font-face"
+      ],
+      "native_output": "Searchable/selectable PDF text; system print engine",
+      "degradation": [
+        "Scripts, active embeds and network resources are removed.",
+        "WebKit defines CSS support; not a browser scripting environment."
+      ],
+      "platforms": {
+        "macos": "implemented; packaged WebKit layout/print helper",
+        "windows_linux": "not validated; PDF/PPTX require a native layout/print adapter"
+      },
+      "minimal_html": "<h1>报告</h1><p>可搜索的文字</p>"
+    },
+    "docx": {
+      "elements": [
+        "headings h1-h6",
+        "paragraphs",
+        "ordered/unordered lists",
+        "tables",
+        "images",
+        "hyperlinks",
+        "bold/italic/underline",
+        "font family/size/color",
+        "text alignment"
+      ],
+      "styles": [
+        "font family/size/color",
+        "bold/italic/underline/strike",
+        "alignment",
+        "paragraph spacing/line height",
+        "cell fills/borders",
+        "page size/breaks"
+      ],
+      "native_output": "Word paragraphs, runs, numbering, tables, merged cells, pictures, hyperlinks",
+      "degradation": [
+        "Complex positioning, flex/grid, transforms, gradients and effects lose visual layout; semantic content remains.",
+        "SVG/unsupported images are rasterized individually. Local webfonts are not embedded."
+      ],
+      "platforms": {
+        "macos": "implemented; packaged WebKit layout/print helper",
+        "windows_linux": "not validated; PDF/PPTX require a native layout/print adapter"
+      },
+      "minimal_html": "<h1>报告</h1><p><strong>原生可编辑</strong>正文</p>"
+    },
+    "pptx": {
+      "elements": [
+        "headings h1-h6",
+        "paragraphs",
+        "ordered/unordered lists",
+        "tables",
+        "images",
+        "hyperlinks",
+        "bold/italic/underline",
+        "font family/size/color",
+        "text alignment"
+      ],
+      "styles": [
+        "computed element positions/sizes",
+        "slide background",
+        "font family/size/color",
+        "text alignment",
+        "basic native shapes",
+        "tables/images"
+      ],
+      "native_output": "PowerPoint text boxes, runs, tables, shapes and pictures",
+      "degradation": [
+        "SVG/unsupported image formats and explicit data-colite-raster elements become PNG pictures.",
+        "Browser and Office text/table metrics differ; inspect overflow warnings.",
+        "No native charts, animation or transitions."
+      ],
+      "platforms": {
+        "macos": "implemented; packaged WebKit layout/print helper",
+        "windows_linux": "not validated; PDF/PPTX require a native layout/print adapter"
+      },
+      "minimal_html": "<section data-colite-slide=\"One\" style=\"width:960px;height:540px;position:relative\"><h1 style=\"position:absolute;left:40px;top:40px\">演示标题</h1></section>"
+    },
+    "xlsx": {
+      "elements": [
+        "table",
+        "tr",
+        "th",
+        "td",
+        "colspan",
+        "rowspan",
+        "multiple worksheets"
+      ],
+      "styles": [
+        "cell font/fill",
+        "thin borders",
+        "alignment",
+        "column widths/row heights",
+        "native number/date formats"
+      ],
+      "native_output": "Typed native cells, formulas, merges and sheets; caches are not recalculated by the compiler",
+      "degradation": [
+        "Requires HTML tables; non-table content is not put into arbitrary cells.",
+        "Images, complex CSS and charts are not converted to native sheet objects.",
+        "Formulas use supplied typed caches or zero/empty values; opening the workbook requests recalculation."
+      ],
+      "platforms": {
+        "macos": "implemented; packaged WebKit layout/print helper",
+        "windows_linux": "not validated; PDF/PPTX require a native layout/print adapter"
+      },
+      "minimal_html": "<table data-colite-sheet=\"预算\"><tr><td data-colite-type=\"number\">2</td><td data-colite-formula=\"A1*3\" data-colite-value=\"6\">6</td></tr></table>"
+    },
+    "md": {
+      "elements": [
+        "headings",
+        "paragraphs",
+        "lists",
+        "tables",
+        "blockquote",
+        "pre/code",
+        "images",
+        "hyperlinks",
+        "strong/em/del"
+      ],
+      "styles": [
+        "semantic formatting; visual CSS omitted"
+      ],
+      "native_output": "Editable CommonMark/GFM-style text; merged cells flattened",
+      "degradation": [
+        "Visual CSS is removed. Merged table cells are flattened.",
+        "Images are embedded as base64 data URLs for portability."
+      ],
+      "platforms": {
+        "macos": "implemented; packaged WebKit layout/print helper",
+        "windows_linux": "not validated; PDF/PPTX require a native layout/print adapter"
+      },
+      "minimal_html": "<h1>笔记</h1><p><strong>重点</strong>与<a href=\"https://example.com\">链接</a></p>"
+    }
+  },
+  "examples": [
+    {
+      "name": "report",
+      "targets": [
+        "pdf",
+        "docx",
+        "md"
+      ]
+    },
+    {
+      "name": "document",
+      "targets": [
+        "pdf",
+        "docx",
+        "md"
+      ]
+    },
+    {
+      "name": "presentation",
+      "targets": [
+        "pptx",
+        "pdf"
+      ]
+    },
+    {
+      "name": "spreadsheet",
+      "targets": [
+        "xlsx",
+        "pdf",
+        "docx",
+        "md"
+      ]
+    },
+    {
+      "name": "markdown",
+      "targets": [
+        "md",
+        "pdf",
+        "docx"
+      ]
+    },
+    {
+      "name": "comprehensive",
+      "targets": [
+        "pdf",
+        "docx",
+        "pptx",
+        "xlsx",
+        "md"
+      ]
+    }
+  ],
+  "recommendations": [
+    "Use semantic headings, paragraphs, lists and real HTML tables.",
+    "Use explicit slide roots and dimensions for PPTX; prefer simple positioned blocks.",
+    "Declare cell types, formulas and caches when creating spreadsheets.",
+    "For multi-format HTML use data-colite-target where target structures differ.",
+    "Read warnings and missing_fonts, then inspect and render the generated files.",
+    "Office references font families; local webfonts are embedded only for PDF. Install those fonts for Office editing."
+  ]
+}

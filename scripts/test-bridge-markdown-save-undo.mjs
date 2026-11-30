@@ -111,6 +111,7 @@ async function openPage() {
   sandbox.window = sandbox;
   vm.createContext(sandbox);
   await runPageScript(sandbox, 'markdown-text.js');
+  await runPageScript(sandbox, '../ui-language.js');
   await runPageScript(sandbox, 'markdown.js');
 
   const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve)); };

@@ -1,0 +1,101 @@
+COLite 无界面文档引擎能力审查
+2026-11-30
+
+审查结果
+
+用户限定的 MVP 具有可实施路径。Office 转 PDF、页面转图片、字体扫描，以及 PDF 页面合并和提取均已取得本机无界面实测结果。文档结构可直接从 OOXML 包读取，项目已包含 zip、quick-xml 和部分内容解析逻辑。
+
+当前安装程序已公开的能力包括文件格式及大小、Office 格式转换、Word 类文档及 Markdown 纯文本提取，以及四个 MCP 工具。本轮的渲染、合并、提取页面和字体对照均为独立审查探针；将这些探针接入产品仍需实现。
+
+审查方法
+
+本机为 macOS arm64。COLite 主程序为 arm64，转换器为 x86_64，经 Rosetta 运行。x2t 实际版本为 10.0.0.169。静态审查依据当前工作区和同版本上游 core 源码。工作区包含前几轮尚未提交的实现，因此 HEAD 提交号不能单独代表本机程序。
+
+CLI 探针使用空 DISPLAY、WAYLAND_DISPLAY。macOS 环境下命令在创建 Tauri Builder、应用窗口和事件循环之前完成。Linux 无显示服务器和 Windows 控制台行为尚待实测。
+
+结果记录在 results.json，包括二进制哈希、命令、返回码、渲染尺寸和上游来源。临时输出位置保留在该记录中。
+
+逐项结果
+
+1. Office 转 PDF
+DOCX、XLSX、PPTX、ODT、ODS、ODP 六份样本均成功转换，pdfinfo 可以读取生成的 PDF。中日文 DOCX 转 PDF 后可提取对应文字。现有 Rust x2t_task 已实现转换参数、字体准备、DoctRenderer 资源布置、进程等待和超时。
+代码入口为 src-tauri/src/x2t_task.rs、converter.rs、automation.rs。
+
+2. 文档内容与结构
+当前 extract-text 支持 Word 类文档和 Markdown，XLSX 返回错误。当前 inspect 返回路径、扩展名、文档族和字节数，页数、字体和文档属性尚未公开。
+使用 Python 标准库 ZIP/XML 对现有样本进行独立探测，验证 rich.docx 含 15 个段落和 1 个表格；sheet.xlsx 含 Data、Second 两张表及三条公式；slides.pptx 含两张幻灯片并能读取文本。
+tools/corpus/src/normalize.rs 已有 DOCX、PPTX、XLSX、ODF 内容提取和部分字体引用读取，可以抽取复用。其回归比较用途需要扩展为带位置的产品数据结构。XLSX 工作表顺序必须经 workbook 和 relationships 解析，DOCX 标题必须解析样式继承，PPT 必须经 presentation 关系解析顺序。
+Word 编辑页的文字布局坐标依赖排版，结构位置与页面坐标应分别记录。文档属性中的页数属于缓存信息，精确页数应以实际排版结果为准。
+
+3. 页面转图片
+已从一份两页 PDF 生成 image1.png 和 image2.png，均为 1275×1650 像素。两页原始尺寸为 612×792 pt，等价于 150 DPI。第二页已视觉确认含预期文字。
+使用已有 x2t，输出格式号为 1029；m_oThumbnail 设置 format=4、aspect=1、zip=false、page=-1，并指定 width 和 height。上游支持按页转换及多页输出。
+通用 --dpi 仍需读取每页尺寸、处理 CropBox/旋转和混合纸张，并计算像素尺寸。单一 Letter 样本的显式像素尺寸验证不能作为任意 PDF 的 DPI 验收。
+Office 文档可以先转 PDF，再走同一条页面渲染路径。
+
+4. PDF 合并及拆分
+当前 Rust 后端尚未公开通用页面合并和提取。
+上游 PdfFile C++ 提供 GetPagesCount、GetPageInfo、MergePages、SplitPages 和 GetAllFonts。本机 PdfFile.framework 确认导出相关 C++ 符号。Rust 尚无对应绑定。
+同时，已打包的 drawingfile.js/drawingfile.wasm 可在无浏览器的 Node VM 内加载。探针从两页 PDF 提取第二页，保存为一页 PDF，提取文字为 SECOND PAGE AUDIT。随后追加另一份一页 PDF，内存页数为 3，通过 SplitPages([0,1,2]) 保存完整结果；pdfinfo 确认三页，pdftotext 确认第二页标记和中日文内容。PDF 引擎还返回标题、创建者、页数和页面尺寸等结构化文档信息。
+这验证了现有引擎的重用可能。产品接入仍需选择并完成运行时适配。本机 Node 作为探针宿主，当前 COLite 安装包没有附带 Node。原生 C++ 薄层绑定的源码与导出符号已经审查，实际调用尚未验证。
+对表单、签名、书签、页间链接和加密 PDF 的保真性需要独立验收。
+
+5. 字体列表及缺失字体
+将现有 x2t_task::generate_fonts 编译为独立 Rust 探针，成功得到 464 个字体族、412 个字体文件。tools/corpus/src/allfonts.rs 可以在执行 JavaScript 之前直接解析 AllFonts.js。
+用 DOCX 显式运行字体引用和扫描结果对照，成功识别构造的缺失字体 COLite Audit Missing Font 2026。
+完整 font_inspect 仍需覆盖默认字体、样式继承、主题字体、东亚/复杂文字字体及符号字体。现有 normalize 的 OOXML 字体辅助函数主要读取 typeface、表格字体和页眉页脚，尚不足以完整覆盖 Word 的 w:rFonts。
+“字体族已安装”“字体文件可被转换器读取”“字体包含所需字形”“排版实际采用了哪个替代字体”是不同字段。MVP 应返回已验证事实及来源，实际替代关系需要引擎证据。
+
+现有实现的自动化缺口
+
+- CLI 当前只接受位置参数形式的 convert input output。用户提出的 --to、-o、--json、fonts、pdf、doctor、capabilities、mcp serve --stdio 尚待接入。
+- 未识别的首个命令会进入 GUI 文件启动分支。正式 CLI 应明确区分无参数 GUI、文件打开以及子命令，未知子命令返回用法错误。
+- 已公开命令有 JSON 元数据，但纯文本提取直接写 stdout，失败统一为普通 stderr 和退出码 1。缺少稳定错误码和完整的结构化结果。
+- MCP 已直接调用 Rust 操作函数，并未提供任意 shell 执行工具。当前仅有 list_formats、inspect_document、extract_text、convert_document 四个工具。
+- GUI converter 和 automation 共享 x2t_task，但外层转换调用仍存在重复逻辑。converter::prepare_editor_input 又保留在含 Tauri 依赖的模块。核心的独立性需要继续拆分。
+- 默认保留输入和原子创建新输出已经实现。显式覆盖、批量结果、JSON 输入，以及渲染多文件输出的失败一致性尚待实现。
+- 单次转换上限目前为 30 分钟。无人值守入口需要向调用者暴露有效超时，并能终止工作进程和清理临时文件。
+- 当前包复用了同版本的既有编辑器产物，源码子模块没有完整检出。正式可重建发布需要补齐固定版本的源码和打包流程。
+
+MVP 实现范围
+
+通用
+info 返回格式、大小、可获得的属性、页数及页数来源。
+extract 返回正文、段落、标题、表格或单元格/公式、幻灯片，并附定位信息和覆盖范围。
+convert 接入现有 Office 到 PDF 能力。
+render 返回图片路径、页面索引、尺寸、DPI 和输出类型。
+fonts list 返回转换引擎可见的字体。fonts inspect 返回引用、已安装及缺失情况、主题解析状态。
+pdf merge、pdf split 或 pdf extract 共用同一页面操作后端。
+
+系统
+doctor 返回资源、转换器、排版脚本、字体扫描及 PDF 适配器的可用状态。
+capabilities 返回版本化 JSON，区分支持、当前可运行、缺失依赖、平台、输入/输出格式和限制。
+基础批量处理支持逐项结果。复杂 DAG、调度和恢复编排按用户 P2 顺序开发。
+
+入口和输出约定
+
+GUI、CLI、MCP -> 同一文档操作核心 -> OOXML 读取 / x2t 排版转换 / PDF 页面操作 / 字体目录。
+
+核心接收资源路径和操作参数，返回数据或文件产物，使用明确的错误类型。窗口、Tauri State、原生对话框和协议序列化属于适配层。
+CLI 子命令和 MCP 工具共用请求结构、输入校验、默认保留原始文件和显式覆盖语义。MCP 继续暴露语义明确的工具。
+自动化操作全程无弹窗、无人工审批、无交互等待。错误通过协议或退出码返回。
+stdout 用于结果，stderr 用于诊断。JSON 可含 schema_version、operation、result、warnings、error；错误使用稳定的 code。
+退出码应区分成功、参数错误、输入错误、能力不可用、引擎失败和输出冲突，批量返回逐项成功/失败及总体状态。
+多页渲染先在临时目录生成，确认产物后再发布；转换和显式覆盖继续采用同目录临时文件及原子提交。
+
+实施顺序
+
+先抽取独立核心并建立 doctor/capabilities 和错误约定；接着迁移已有转换；再补结构提取及字体解析；然后接入页面渲染及 PDF 页面操作；最后统一 CLI、MCP schema 和安装包验收。
+复杂正文编辑、公式重算、OCR、压缩、签名和加密按用户给定的后续优先级处理。
+
+验证边界
+
+本轮完成能力审查和隔离探针。新增 MVP 命令及语义 MCP 工具尚未实现和安装。现有安装程序维持上一轮的可用版本。六份转换样本和简单页面操作证明了可行性，完整跨平台兼容性及复杂文档保真性仍待实现阶段验收。
+
+上游来源
+
+https://github.com/ONLYOFFICE/core/blob/v10.0.0.169/Common/OfficeFileFormats.h
+https://github.com/ONLYOFFICE/core/blob/v10.0.0.169/X2tConverter/src/cextracttools.h
+https://github.com/ONLYOFFICE/core/blob/v10.0.0.169/X2tConverter/src/lib/pdf_image.h
+https://github.com/ONLYOFFICE/core/blob/v10.0.0.169/PdfFile/PdfFile.h
+https://github.com/ONLYOFFICE/core/blob/v10.0.0.169/PdfFile/PdfFile.cpp

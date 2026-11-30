@@ -541,16 +541,44 @@ function buildThemeScreen(bridge) {
       dataset: { themeChoice: choice },
       setAttribute: (name, value) => attributes.set(name, String(value)),
       getAttribute: (name) => (attributes.has(name) ? attributes.get(name) : null),
+      addEventListener() {},
     };
   };
   const dark = makeButton('dark');
   const light = makeButton('light');
+  const system = makeButton('system');
   const documentElement = { dataset: {} };
   bridge.sandbox.document = {
     documentElement,
-    querySelectorAll: (selector) => (selector === '[data-theme-choice]' ? [dark, light] : []),
+    querySelectorAll: (selector) => (selector === '[data-theme-choice]' ? [dark, light, system] : []),
+    getElementById: () => null,
   };
-  return { dark, light, documentElement };
+  return { dark, light, system, documentElement };
+}
+
+for (const legacy of [false, true]) {
+  const bridge = await loadBridge();
+  const screen = buildThemeScreen(bridge);
+  const listeners = [];
+  const media = { matches: false };
+  media[legacy ? 'addListener' : 'addEventListener'] = (...args) => listeners.push(args.at(-1));
+  bridge.sandbox.matchMedia = () => media;
+  bridge.sandbox.localStorage.setItem('eo-start-theme', 'system');
+  bridge.run('_eoInitThemeChoice()');
+  check(results, 'a saved system theme resolves to system light (' + legacy + ')',
+    screen.documentElement.dataset.theme === 'light' && screen.system.getAttribute('aria-pressed') === 'true');
+  media.matches = true;
+  listeners[0]();
+  check(results, 'system changes update the appearance (' + legacy + ')',
+    screen.documentElement.dataset.theme === 'dark' && screen.system.getAttribute('aria-pressed') === 'true');
+  bridge.run("_eoChooseTheme('light')");
+  listeners[0]();
+  check(results, 'manual light remains selected after system changes (' + legacy + ')',
+    screen.documentElement.dataset.theme === 'light' && screen.light.getAttribute('aria-pressed') === 'true');
+  bridge.run("_eoChooseTheme('system')");
+  check(results, 'switching back to system stores the choice and uses current dark (' + legacy + ')',
+    bridge.sandbox.localStorage.getItem('eo-start-theme') === 'system' &&
+    screen.documentElement.dataset.theme === 'dark' && screen.dark.getAttribute('aria-pressed') === 'false');
 }
 
 function failingStorage(bridge, method) {

@@ -30,15 +30,14 @@
   // The file is open in another window (new_window.rs, OPEN_ELSEWHERE).
   var OPEN_ELSEWHERE_ERROR = 'open-elsewhere';
   var CODEMIRROR_SCRIPT = 'vendor/codemirror.min.js';
-  // A new document's name until its first save, and what Save As offers.
-  var NEW_NAME = 'Untitled.md';
   // A new document is written with LF and no BOM.
   var NEW_FORMAT = { bom: false, eol: '\n' };
 
-  // ── Interface text. Same language choice as bridge.js (_detectLang). ──
+  // ── Interface text. Use the same selection as the start screen. ──
   var STRINGS = {
     en: {
       close: 'Close', edit: 'Edit', preview: 'Preview', save: 'Save', saveAs: 'Save as…',
+      untitled: 'Untitled.md',
       source: 'Markdown text', previewTitle: 'Preview',
       unsavedChanges: 'Unsaved changes',
       unsavedDiscardClose: 'The current document has unsaved changes. Discard them and close?',
@@ -82,23 +81,139 @@
       exportHtml: 'Exportar como HTML',
       exportError: 'Error al exportar',
       exportErrorMsg: 'No se pudo escribir el archivo HTML.'
+    },
+    zh: {
+      close: '关闭',
+      edit: '编辑',
+      preview: '预览',
+      save: '保存',
+      saveAs: '另存为…',
+      untitled: '未命名.md',
+      source: 'Markdown 文本',
+      previewTitle: '预览',
+      unsavedChanges: '未保存的更改',
+      unsavedDiscardClose: '当前文档有未保存的更改。要放弃更改并关闭吗？',
+      openFailed: '无法打开文件',
+      recoverFailedMsg: '无法打开已恢复的文档。仍可从首页尝试恢复。',
+      openErrorMsg: '无法打开文件。',
+      openElsewhereMsg: '此文件已在另一个窗口打开。请切换到该窗口继续编辑。',
+      tooLargeMsg: '文件超过 10 MB，无法以文本形式打开。',
+      notUtf8Msg: '此文件不是 UTF-8 文本。在这里打开并保存可能会改变文件内容。',
+      saveError: '保存错误',
+      saveErrorMsg: '无法保存文件。',
+      saveElsewhereMsg: '无法保存文件。\n\n该文件已在另一个窗口打开，本次更改未保存。',
+      saveDeniedMsg: '无法保存文件。\n\n您没有该位置的写入权限，或文件为只读。',
+      saveTooLargeMsg: '文本超过 10 MB，无法保存。',
+      remoteImageBlocked: '未加载远程图片',
+      imageNotShown: '无法显示图片',
+      documents: '文档',
+      all: '所有文件',
+      exportHtml: '导出为 HTML',
+      exportError: '导出错误',
+      exportErrorMsg: '无法写入 HTML 文件。'
+    },
+    'zh-tw': {
+      close: '關閉',
+      edit: '編輯',
+      preview: '預覽',
+      save: '儲存',
+      saveAs: '另存新檔…',
+      untitled: '未命名.md',
+      source: 'Markdown 文字',
+      previewTitle: '預覽',
+      unsavedChanges: '尚未儲存的變更',
+      unsavedDiscardClose: '目前的文件有尚未儲存的變更。要捨棄變更並關閉嗎？',
+      openFailed: '無法開啟檔案',
+      recoverFailedMsg: '無法開啟已復原的文件。您仍可在首頁嘗試復原。',
+      openErrorMsg: '無法開啟檔案。',
+      openElsewhereMsg: '此檔案已在另一個視窗開啟。請切換至該視窗繼續編輯。',
+      tooLargeMsg: '檔案超過 10 MB，無法以文字開啟。',
+      notUtf8Msg: '此檔案並非 UTF-8 文字。在這裡開啟並儲存可能會變更檔案內容。',
+      saveError: '儲存錯誤',
+      saveErrorMsg: '無法儲存檔案。',
+      saveElsewhereMsg: '無法儲存檔案。\n\n此檔案已在另一個視窗開啟，本次變更未寫入。',
+      saveDeniedMsg: '無法儲存檔案。\n\n您沒有該位置的寫入權限，或檔案為唯讀。',
+      saveTooLargeMsg: '文字超過 10 MB，無法儲存。',
+      remoteImageBlocked: '未載入遠端圖片',
+      imageNotShown: '無法顯示圖片',
+      documents: '文件',
+      all: '所有檔案',
+      exportHtml: '匯出為 HTML',
+      exportError: '匯出錯誤',
+      exportErrorMsg: '無法寫入 HTML 檔案。'
+    },
+    ja: {
+      close: '閉じる',
+      edit: '編集',
+      preview: 'プレビュー',
+      save: '保存',
+      saveAs: '名前を付けて保存…',
+      untitled: '無題.md',
+      source: 'Markdown テキスト',
+      previewTitle: 'プレビュー',
+      unsavedChanges: '未保存の変更',
+      unsavedDiscardClose: '現在のドキュメントには未保存の変更があります。変更を破棄して閉じますか？',
+      openFailed: 'ファイルを開けませんでした',
+      recoverFailedMsg: '復元されたドキュメントを開けませんでした。スタート画面から再度復元できます。',
+      openErrorMsg: 'ファイルを開けませんでした。',
+      openElsewhereMsg: 'このファイルは別のウィンドウで開かれています。そのウィンドウで作業してください。',
+      tooLargeMsg: 'ファイルは 10 MB を超えているため、テキストとして開けません。',
+      notUtf8Msg: 'このファイルは UTF-8 テキストではありません。ここで開いて保存すると、ファイルの内容が変わることがあります。',
+      saveError: '保存エラー',
+      saveErrorMsg: 'ファイルを保存できませんでした。',
+      saveElsewhereMsg: 'ファイルを保存できませんでした。\n\nこのファイルは別のウィンドウで開かれています。変更は保存されていません。',
+      saveDeniedMsg: 'ファイルを保存できませんでした。\n\nその場所への書き込み権限がないか、ファイルが読み取り専用です。',
+      saveTooLargeMsg: 'テキストは 10 MB を超えているため保存できません。',
+      remoteImageBlocked: '外部画像は読み込まれていません',
+      imageNotShown: '画像を表示できません',
+      documents: 'ドキュメント',
+      all: 'すべて',
+      exportHtml: 'HTML としてエクスポート',
+      exportError: 'エクスポートエラー',
+      exportErrorMsg: 'HTML ファイルに書き込めませんでした。'
+    },
+    ko: {
+      close: '닫기',
+      edit: '편집',
+      preview: '미리 보기',
+      save: '저장',
+      saveAs: '다른 이름으로 저장…',
+      untitled: '제목 없음.md',
+      source: 'Markdown 텍스트',
+      previewTitle: '미리 보기',
+      unsavedChanges: '저장하지 않은 변경 사항',
+      unsavedDiscardClose: '현재 문서에 저장하지 않은 변경 사항이 있습니다. 변경 사항을 버리고 닫으시겠습니까?',
+      openFailed: '파일을 열 수 없음',
+      recoverFailedMsg: '복구된 문서를 열 수 없습니다. 시작 화면에서 다시 복구할 수 있습니다.',
+      openErrorMsg: '파일을 열 수 없습니다.',
+      openElsewhereMsg: '이 파일은 이미 다른 창에서 열려 있습니다. 해당 창으로 이동하여 작업하세요.',
+      tooLargeMsg: '파일이 10 MB를 초과하여 텍스트로 열 수 없습니다.',
+      notUtf8Msg: '이 파일은 UTF-8 텍스트가 아닙니다. 여기에서 열어 저장하면 파일 내용이 달라질 수 있습니다.',
+      saveError: '저장 오류',
+      saveErrorMsg: '파일을 저장할 수 없습니다.',
+      saveElsewhereMsg: '파일을 저장할 수 없습니다.\n\n다른 창에서 열려 있는 파일입니다. 변경 사항은 저장되지 않았습니다.',
+      saveDeniedMsg: '파일을 저장할 수 없습니다.\n\n해당 위치에 쓸 권한이 없거나 파일이 읽기 전용입니다.',
+      saveTooLargeMsg: '텍스트가 10 MB를 초과하여 저장할 수 없습니다.',
+      remoteImageBlocked: '원격 이미지를 불러오지 않음',
+      imageNotShown: '이미지를 표시할 수 없음',
+      documents: '문서',
+      all: '모든 파일',
+      exportHtml: 'HTML로 내보내기',
+      exportError: '내보내기 오류',
+      exportErrorMsg: 'HTML 파일을 쓸 수 없습니다.'
     }
   };
 
-  function detectLang() {
-    var stored = null;
-    try { stored = localStorage.getItem('eo-ui-lang'); } catch (e) {}
-    var lang = (stored || navigator.language || 'en').toLowerCase();
-    if (STRINGS[lang]) return lang;
-    var prefix = lang.split('-')[0];
-    return STRINGS[prefix] ? prefix : 'en';
-  }
-
-  var lang = detectLang();
+  var language = window.EoUiLanguage;
+  var lang = language.resolve(language.preference());
+  var strings = STRINGS[lang] || STRINGS.en;
 
   function t(key) {
-    return STRINGS[lang][key] || STRINGS.en[key] || key;
+    return strings[key] || STRINGS.en[key] || key;
   }
+
+  // The name shown for a new document and offered on its first save.
+  var NEW_NAME = t('untitled');
 
   function log(message) {
     invoke('js_log', { msg: '[MD] ' + message }).catch(function() {});
@@ -492,6 +607,7 @@
     return invoke('pick_save_target', {
       filters: SAVE_FILTERS,
       requestedExt: 'md',
+      uiLanguage: lang,
       suggestedName: hasFile ? null : currentName
     });
   }
@@ -750,6 +866,7 @@
       var target = await invoke('pick_save_target', {
         filters: EXPORT_FILTERS,
         requestedExt: 'html',
+        uiLanguage: lang,
         suggestedName: baseName(currentName) + '.html'
       });
       if (!target) return;

@@ -44,7 +44,11 @@ impl Parser<'_> {
             Some(b'"') => self.string().map(Value::Str),
             Some(b'[') => self.list().map(Value::List),
             Some(c) if *c == b'-' || c.is_ascii_digit() => self.int().map(Value::Int),
-            other => Err(format!("unexpected {:?} at byte {}", other.map(|c| *c as char), self.pos)),
+            other => Err(format!(
+                "unexpected {:?} at byte {}",
+                other.map(|c| *c as char),
+                self.pos
+            )),
         }
     }
 
@@ -101,9 +105,13 @@ impl Parser<'_> {
 // The array assigned to window["<name>"].
 fn array_after(text: &str, name: &str) -> Result<Vec<Value>, String> {
     let marker = format!("window[\"{}\"]", name);
-    let start = text.find(&marker).ok_or_else(|| format!("{} not found", marker))?;
+    let start = text
+        .find(&marker)
+        .ok_or_else(|| format!("{} not found", marker))?;
     let rest = &text[start + marker.len()..];
-    let open = rest.find('[').ok_or_else(|| format!("{} has no array", marker))?;
+    let open = rest
+        .find('[')
+        .ok_or_else(|| format!("{} has no array", marker))?;
     let mut parser = Parser {
         bytes: rest[open..].as_bytes(),
         pos: 0,
@@ -175,7 +183,12 @@ fn is_fallback(path: &str) -> bool {
     false
 }
 
-pub const CHECKED_FAMILIES: [&str; 4] = ["Liberation Sans", "Liberation Serif", "Liberation Mono", "Carlito"];
+pub const CHECKED_FAMILIES: [&str; 4] = [
+    "Liberation Sans",
+    "Liberation Serif",
+    "Liberation Mono",
+    "Carlito",
+];
 pub const STYLES: [&str; 4] = ["regular", "italic", "bold", "bold-italic"];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -241,10 +254,20 @@ mod tests {
             for style in ["Regular", "Italic", "Bold", "BoldItalic"] {
                 files.push(format!("\"{}/fonts/{}-{}.ttf\"", BIN, stem, style));
             }
-            infos.push(format!("[\"{}\",{},0,{},0,{},0,{},0]", family, base, base + 1, base + 2, base + 3));
+            infos.push(format!(
+                "[\"{}\",{},0,{},0,{},0,{},0]",
+                family,
+                base,
+                base + 1,
+                base + 2,
+                base + 3
+            ));
         }
         files.push("\"/usr/share/fonts/truetype/a \\\"quoted\\\" \\\\dir/Odd.ttf\"".to_string());
-        infos.push(format!("[\"Odd \\\"Name\\\"\",{},0,-1,-1,-1,-1,-1,-1]", files.len() - 1));
+        infos.push(format!(
+            "[\"Odd \\\"Name\\\"\",{},0,-1,-1,-1,-1,-1,-1]",
+            files.len() - 1
+        ));
         format!(
             "\u{feff}window[\"__all_fonts_js_version__\"] = 2;\n\nwindow[\"__fonts_files\"] = [\n{}\n];\nwindow[\"__fonts_infos\"] = [\n{}\n];\nwindow[\"__fonts_ranges\"] = [1,2];\n",
             files.join(",\n"),
@@ -256,29 +279,80 @@ mod tests {
     fn the_real_format_parses_with_escapes_and_missing_faces() {
         let list = parse(&sample()).unwrap();
         assert_eq!(list.files.len(), 17);
-        assert_eq!(list.files[16], "/usr/share/fonts/truetype/a \"quoted\" \\dir/Odd.ttf");
-        assert_eq!(list.infos[0], FontInfo { name: "Liberation Sans".into(), faces: [0, 1, 2, 3] });
-        assert_eq!(list.infos[4], FontInfo { name: "Odd \"Name\"".into(), faces: [16, -1, -1, -1] });
+        assert_eq!(
+            list.files[16],
+            "/usr/share/fonts/truetype/a \"quoted\" \\dir/Odd.ttf"
+        );
+        assert_eq!(
+            list.infos[0],
+            FontInfo {
+                name: "Liberation Sans".into(),
+                faces: [0, 1, 2, 3]
+            }
+        );
+        assert_eq!(
+            list.infos[4],
+            FontInfo {
+                name: "Odd \"Name\"".into(),
+                faces: [16, -1, -1, -1]
+            }
+        );
     }
 
     #[test]
     fn origin_follows_the_bundled_fonts_folder_in_any_spelling() {
-        assert_eq!(origin(&format!("{}/fonts/Carlito-Bold.ttf", BIN), BIN), "bundled");
-        assert_eq!(origin("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", BIN), "system");
-        assert_eq!(origin("/?/C:/App/binaries/fonts/LiberationSans-Regular.ttf", r"C:\App\binaries"), "bundled");
-        assert_eq!(origin(r"\\?\C:\App\binaries\fonts\Carlito-Regular.ttf", r"\\?\C:\App\binaries"), "bundled");
-        assert_eq!(origin("C:/Windows/Fonts/arial.ttf", r"C:\App\binaries"), "system");
+        assert_eq!(
+            origin(&format!("{}/fonts/Carlito-Bold.ttf", BIN), BIN),
+            "bundled"
+        );
+        assert_eq!(
+            origin(
+                "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+                BIN
+            ),
+            "system"
+        );
+        assert_eq!(
+            origin(
+                "/?/C:/App/binaries/fonts/LiberationSans-Regular.ttf",
+                r"C:\App\binaries"
+            ),
+            "bundled"
+        );
+        assert_eq!(
+            origin(
+                r"\\?\C:\App\binaries\fonts\Carlito-Regular.ttf",
+                r"\\?\C:\App\binaries"
+            ),
+            "bundled"
+        );
+        assert_eq!(
+            origin("C:/Windows/Fonts/arial.ttf", r"C:\App\binaries"),
+            "system"
+        );
         // A sibling folder that only shares the prefix is not the fonts folder.
         assert_eq!(origin(&format!("{}/fonts-extra/X.ttf", BIN), BIN), "system");
     }
 
     #[test]
     fn origin_tells_the_fallback_fonts_of_the_font_cache_from_system_fonts() {
-        assert_eq!(origin("/tmp/cache/fallback-fonts/EOLiteEmoji.ttf", BIN), "fallback");
-        assert_eq!(origin("C:/Temp/cache/fallback-fonts/EOLiteSigns.ttf", r"C:\App\binaries"), "fallback");
+        assert_eq!(
+            origin("/tmp/cache/fallback-fonts/EOLiteEmoji.ttf", BIN),
+            "fallback"
+        );
+        assert_eq!(
+            origin(
+                "C:/Temp/cache/fallback-fonts/EOLiteSigns.ttf",
+                r"C:\App\binaries"
+            ),
+            "fallback"
+        );
         // The same file anywhere else is a font the user installed.
         assert_eq!(origin("/usr/share/fonts/EOLiteEmoji.ttf", BIN), "system");
-        assert_eq!(origin("/usr/share/fonts/fallback-fonts/Other.ttf", BIN), "system");
+        assert_eq!(
+            origin("/usr/share/fonts/fallback-fonts/Other.ttf", BIN),
+            "system"
+        );
     }
 
     #[test]
@@ -298,11 +372,21 @@ mod tests {
         );
         let text = text.replace("[\"Carlito\"", "[\"Carlito Other\"");
         let rows = check(&parse(&text).unwrap(), BIN);
-        let serif_bold = rows.iter().find(|r| r.family == "Liberation Serif" && r.style == "bold").unwrap();
+        let serif_bold = rows
+            .iter()
+            .find(|r| r.family == "Liberation Serif" && r.style == "bold")
+            .unwrap();
         assert_eq!(serif_bold.origin, "system");
-        assert!(rows.iter().filter(|r| r.family == "Carlito").all(|r| r.origin == "missing" && r.path.is_empty()));
+        assert!(rows
+            .iter()
+            .filter(|r| r.family == "Carlito")
+            .all(|r| r.origin == "missing" && r.path.is_empty()));
         let summary = check_summary(&rows);
-        assert!(summary.starts_with("spoofed: Liberation Serif bold system, Carlito regular missing"), "{}", summary);
+        assert!(
+            summary.starts_with("spoofed: Liberation Serif bold system, Carlito regular missing"),
+            "{}",
+            summary
+        );
     }
 
     #[test]

@@ -14,9 +14,9 @@ const ALL_FILES: [&str; 1] = ["*"];
 
 // Every one of them converts to Editor.bin with x2t 10.0.0.169.
 const OPEN_EXTENSIONS: [&str; 28] = [
-    "docx", "doc", "docm", "dotx", "dotm", "odt", "ott", "fodt", "rtf", "txt",
-    "xlsx", "xls", "xlsm", "xltx", "xlsb", "ods", "ots", "fods", "csv",
-    "pptx", "ppt", "pptm", "ppsx", "potx", "odp", "otp", "fodp", "pdf",
+    "docx", "doc", "docm", "dotx", "dotm", "odt", "ott", "fodt", "rtf", "txt", "xlsx", "xls",
+    "xlsm", "xltx", "xlsb", "ods", "ots", "fods", "csv", "pptx", "ppt", "pptm", "ppsx", "potx",
+    "odp", "otp", "fodp", "pdf",
 ];
 
 // Offered by the same Open filter, but read as text by the Markdown page
@@ -25,7 +25,12 @@ use crate::markdown::{HTML_EXTENSIONS, MARKDOWN_EXTENSIONS};
 
 // What the Open filter lists: the formats x2t converts, then Markdown.
 fn open_dialog_extensions() -> Vec<&'static str> {
-    OPEN_EXTENSIONS.iter().chain(MARKDOWN_EXTENSIONS.iter()).copied().collect()
+    OPEN_EXTENSIONS
+        .iter()
+        .chain(MARKDOWN_EXTENSIONS.iter())
+        .chain(HTML_EXTENSIONS.iter())
+        .copied()
+        .collect()
 }
 
 // The start screen's Edit PDF.
@@ -292,13 +297,19 @@ pub async fn pick_save_target(
     filters: Vec<DialogFilter>,
     requested_ext: Option<String>,
     suggested_name: Option<String>,
+    ui_language: Option<String>,
 ) -> Result<Option<GrantedFile>, String> {
     let fallback_ext = requested_ext
         .clone()
         .or_else(|| first_extension(&filters))
         .unwrap_or_else(|| "docx".to_string());
     let own = save_start(&state, requested_ext.as_deref());
-    let mut dialog = file_dialog_for(&window, Dialog::SaveAs { own: own.as_deref() });
+    let mut dialog = file_dialog_for(
+        &window,
+        Dialog::SaveAs {
+            own: own.as_deref(),
+        },
+    );
     for filter in &filters {
         let extensions: Vec<&str> = filter.extensions.iter().map(String::as_str).collect();
         dialog = dialog.add_filter(&filter.name, &extensions);
@@ -310,7 +321,9 @@ pub async fn pick_save_target(
         return Ok(None);
     };
     let path = with_save_extension(chosen.clone(), &fallback_ext);
-    if asks_before_replacing(&chosen, &path) && !confirm_replace(&window, &path).await? {
+    if asks_before_replacing(&chosen, &path)
+        && !confirm_replace(&window, &path, ui_language.as_deref()).await?
+    {
         return Ok(None);
     }
     Ok(Some(state.grants.grant(path, GrantKind::Save)))
@@ -337,29 +350,72 @@ fn plain_file_name(name: &str) -> Option<&str> {
 }
 
 // Asked from here, not from the webview: the answer decides the grant.
-async fn confirm_replace(window: &tauri::WebviewWindow, path: &Path) -> Result<bool, String> {
-    let dialog = replace_dialog(window, path);
+async fn confirm_replace(
+    window: &tauri::WebviewWindow,
+    path: &Path,
+    locale: Option<&str>,
+) -> Result<bool, String> {
+    let dialog = replace_dialog(window, path, locale);
     tauri::async_runtime::spawn_blocking(move || dialog.blocking_show())
         .await
         .map_err(|e| e.to_string())
 }
 
-fn replace_dialog(window: &tauri::WebviewWindow, path: &Path) -> MessageDialogBuilder<tauri::Wry> {
-    let buttons = MessageDialogButtons::OkCancelCustom("Replace".into(), "Cancel".into());
+fn replace_dialog(
+    window: &tauri::WebviewWindow,
+    path: &Path,
+    locale: Option<&str>,
+) -> MessageDialogBuilder<tauri::Wry> {
+    let (title, question, replace, cancel) = replace_text(path, locale);
     window
         .dialog()
-        .message(replace_question(path))
-        .title("Replace file?")
+        .message(question)
+        .title(title)
         .kind(MessageDialogKind::Warning)
-        .buttons(buttons)
+        .buttons(MessageDialogButtons::OkCancelCustom(
+            replace.into(),
+            cancel.into(),
+        ))
         .parent(window)
 }
 
-fn replace_question(path: &Path) -> String {
-    format!(
-        "\"{}\" already exists. Do you want to replace it?",
-        file_name(path)
-    )
+fn replace_text(
+    path: &Path,
+    locale: Option<&str>,
+) -> (&'static str, String, &'static str, &'static str) {
+    let name = file_name(path);
+    match locale {
+        Some("zh") => (
+            "替换文件？",
+            format!("“{name}”已存在。要替换它吗？"),
+            "替换",
+            "取消",
+        ),
+        Some("zh-tw") => (
+            "取代檔案？",
+            format!("「{name}」已存在。要取代它嗎？"),
+            "取代",
+            "取消",
+        ),
+        Some("ja") => (
+            "ファイルを置き換えますか？",
+            format!("「{name}」はすでに存在します。このファイルを置き換えますか？"),
+            "置き換える",
+            "キャンセル",
+        ),
+        Some("ko") => (
+            "파일을 교체하시겠습니까?",
+            format!("“{name}” 파일이 이미 있습니다. 교체하시겠습니까?"),
+            "교체",
+            "취소",
+        ),
+        _ => (
+            "Replace file?",
+            format!("\"{name}\" already exists. Do you want to replace it?"),
+            "Replace",
+            "Cancel",
+        ),
+    }
 }
 
 fn first_extension(filters: &[DialogFilter]) -> Option<String> {
@@ -488,7 +544,16 @@ mod tests {
     #[test]
     fn only_a_plain_file_name_is_suggested() {
         assert_eq!(plain_file_name("Untitled.md"), Some("Untitled.md"));
-        for name in ["", ".", "..", "../x.md", "/tmp/x.md", "a\\b.md", "C:x.md", "a\0.md"] {
+        for name in [
+            "",
+            ".",
+            "..",
+            "../x.md",
+            "/tmp/x.md",
+            "a\\b.md",
+            "C:x.md",
+            "a\0.md",
+        ] {
             assert_eq!(plain_file_name(name), None, "{name:?}");
         }
     }
@@ -496,7 +561,10 @@ mod tests {
     #[test]
     fn save_as_offers_the_name_of_the_file_the_document_has() {
         let own = Path::new("/home/u/Docs/Budget.pdf");
-        assert_eq!(offered_name(Some(own), None), Some("Budget.pdf".to_string()));
+        assert_eq!(
+            offered_name(Some(own), None),
+            Some("Budget.pdf".to_string())
+        );
         assert_eq!(
             offered_name(Some(own), Some("Untitled.md")),
             Some("Budget.pdf".to_string())
@@ -505,7 +573,10 @@ mod tests {
 
     #[test]
     fn save_as_of_a_document_with_no_file_offers_the_suggested_name_only() {
-        assert_eq!(offered_name(None, Some("Letter.docx")), Some("Letter.docx".to_string()));
+        assert_eq!(
+            offered_name(None, Some("Letter.docx")),
+            Some("Letter.docx".to_string())
+        );
         assert_eq!(offered_name(None, Some("../Letter.docx")), None);
         assert_eq!(offered_name(None, None), None);
     }
@@ -529,8 +600,8 @@ mod tests {
     #[test]
     fn the_open_filter_offers_the_legacy_and_variant_office_formats() {
         let offered = [
-            "doc", "docm", "dotx", "dotm", "ott", "fodt", "xls", "xlsm", "xltx", "xlsb",
-            "ots", "fods", "ppt", "pptm", "ppsx", "potx", "otp", "fodp",
+            "doc", "docm", "dotx", "dotm", "ott", "fodt", "xls", "xlsm", "xltx", "xlsb", "ots",
+            "fods", "ppt", "pptm", "ppsx", "potx", "otp", "fodp",
         ];
         for ext in offered {
             assert!(OPEN_EXTENSIONS.contains(&ext), "{}", ext);
@@ -544,7 +615,10 @@ mod tests {
     #[test]
     fn every_document_the_dialogs_offer_is_converted_and_nothing_else() {
         use crate::x2t_task::CONVERTED_EXTENSIONS;
-        let mut offered: Vec<&str> = OPEN_EXTENSIONS.into_iter().filter(|ext| *ext != "pdf").collect();
+        let mut offered: Vec<&str> = OPEN_EXTENSIONS
+            .into_iter()
+            .filter(|ext| *ext != "pdf")
+            .collect();
         for kind in ["word", "cell", "csv/txt"] {
             offered.extend(pick_kind(kind).extensions);
         }
@@ -554,16 +628,24 @@ mod tests {
         // Converted when opened another way, as before the list was closed.
         let not_offered = ["xltm", "potm", "ppsm"];
         for ext in CONVERTED_EXTENSIONS {
-            assert!(offered.contains(&ext) || not_offered.contains(&ext), "{}", ext);
+            assert!(
+                offered.contains(&ext) || not_offered.contains(&ext),
+                "{}",
+                ext
+            );
         }
     }
 
     #[test]
     fn only_the_formats_save_as_writes_are_saved_in_place() {
-        for name in ["a.docx", "a.DOCX", "a.xlsx", "a.pptx", "a.odt", "a.csv", "a.pdf"] {
+        for name in [
+            "a.docx", "a.DOCX", "a.xlsx", "a.pptx", "a.odt", "a.csv", "a.pdf",
+        ] {
             assert!(saves_in_place(Path::new(name)), "{}", name);
         }
-        for name in ["a.dotx", "a.docm", "a.xlsm", "a.xlsb", "a.pptm", "a.fodt", "a.ots", "a"] {
+        for name in [
+            "a.dotx", "a.docm", "a.xlsm", "a.xlsb", "a.pptm", "a.fodt", "a.ots", "a",
+        ] {
             assert!(!saves_in_place(Path::new(name)), "{}", name);
         }
     }
@@ -604,7 +686,10 @@ mod tests {
     #[test]
     fn a_markdown_save_as_keeps_md_and_markdown_only() {
         for name in ["/d/notes.md", "/d/notes.MD", "/d/notes.markdown"] {
-            assert_eq!(with_save_extension(PathBuf::from(name), "md"), PathBuf::from(name));
+            assert_eq!(
+                with_save_extension(PathBuf::from(name), "md"),
+                PathBuf::from(name)
+            );
         }
         assert_eq!(
             with_save_extension(PathBuf::from("/d/notes"), "md"),
@@ -624,7 +709,10 @@ mod tests {
     #[test]
     fn an_html_export_keeps_html_and_htm_only() {
         for name in ["/d/report.html", "/d/report.HTML", "/d/report.htm"] {
-            assert_eq!(with_save_extension(PathBuf::from(name), "html"), PathBuf::from(name));
+            assert_eq!(
+                with_save_extension(PathBuf::from(name), "html"),
+                PathBuf::from(name)
+            );
         }
         assert_eq!(
             with_save_extension(PathBuf::from("/d/report"), "html"),
@@ -642,12 +730,12 @@ mod tests {
     }
 
     #[test]
-    fn the_open_filter_also_offers_markdown() {
+    fn the_open_filter_also_offers_markdown_and_html() {
         let offered = open_dialog_extensions();
-        for ext in ["md", "markdown", "docx", "pdf"] {
+        for ext in ["md", "markdown", "html", "htm", "docx", "pdf"] {
             assert!(offered.contains(&ext), "{ext}");
         }
-        assert_eq!(offered.len(), OPEN_EXTENSIONS.len() + 2);
+        assert_eq!(offered.len(), OPEN_EXTENSIONS.len() + 4);
     }
 
     #[test]
@@ -684,7 +772,10 @@ mod tests {
 
     #[test]
     fn the_upper_case_form_follows_each_extension() {
-        assert_eq!(with_upper_case(&["xlsm", "pdf"]), ["xlsm", "XLSM", "pdf", "PDF"]);
+        assert_eq!(
+            with_upper_case(&["xlsm", "pdf"]),
+            ["xlsm", "XLSM", "pdf", "PDF"]
+        );
     }
 
     #[cfg(target_os = "linux")]
@@ -758,13 +849,21 @@ mod tests {
     fn a_template_name_keeps_its_extension() {
         for name in ["/docs/Letter.dotx", "/docs/Budget.XLTX", "/docs/Deck.potx"] {
             let chosen = PathBuf::from(name);
-            assert_eq!(with_save_extension(chosen.clone(), "docx"), chosen, "{name}");
+            assert_eq!(
+                with_save_extension(chosen.clone(), "docx"),
+                chosen,
+                "{name}"
+            );
         }
     }
 
     #[test]
     fn a_name_without_extension_gains_the_template_asked_for() {
-        let cases = [("dotx", "/docs/Letter.dotx"), ("xltx", "/docs/Letter.xltx"), ("potx", "/docs/Letter.potx")];
+        let cases = [
+            ("dotx", "/docs/Letter.dotx"),
+            ("xltx", "/docs/Letter.xltx"),
+            ("potx", "/docs/Letter.potx"),
+        ];
         for (ext, expected) in cases {
             let final_path = with_save_extension(PathBuf::from("/docs/Letter"), ext);
             assert_eq!(final_path, PathBuf::from(expected));
@@ -776,7 +875,9 @@ mod tests {
         for name in ["a.dotx", "a.xltx", "a.potx", "A.DOTX"] {
             assert!(is_template(Path::new(name)), "{name}");
         }
-        for name in ["a.docx", "a.dotm", "a.xltm", "a.potm", "a.ott", "a.pdf", "dotx"] {
+        for name in [
+            "a.docx", "a.dotm", "a.xltm", "a.potm", "a.ott", "a.pdf", "dotx",
+        ] {
             assert!(!is_template(Path::new(name)), "{name}");
         }
     }
@@ -794,7 +895,9 @@ mod tests {
             assert_ne!(crate::x2t_task::detect_format(&path), 0, "{ext}");
         }
         assert!(is_template_source(Path::new("/t/MODEL.XLTM")));
-        for name in ["a.docx", "a.docm", "a.xlsm", "a.pptx", "a.odt", "a.pdf", "a.md", "dotx"] {
+        for name in [
+            "a.docx", "a.docm", "a.xlsm", "a.pptx", "a.odt", "a.pdf", "a.md", "dotx",
+        ] {
             assert!(!is_template_source(Path::new(name)), "{name}");
         }
     }
@@ -818,11 +921,16 @@ mod tests {
 
     #[test]
     fn the_question_names_the_file_and_not_its_folder() {
-        let question = replace_question(Path::new("/home/u/docs/Budget.docx"));
+        let path = Path::new("/home/u/docs/Budget.docx");
+        let (_, question, _, _) = replace_text(path, None);
         assert_eq!(
             question,
             "\"Budget.docx\" already exists. Do you want to replace it?"
         );
+        let (title, question, replace, cancel) = replace_text(path, Some("zh-tw"));
+        assert_eq!(title, "取代檔案？");
+        assert_eq!(question, "「Budget.docx」已存在。要取代它嗎？");
+        assert_eq!((replace, cancel), ("取代", "取消"));
     }
 
     #[test]

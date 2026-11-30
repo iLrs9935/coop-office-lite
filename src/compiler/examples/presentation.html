@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>COLite presentation</title>
+    <style>
+      @page {
+         size: A4;
+         margin: 16mm;
+
+      }
+       body {
+        font:16px/1.6 Arial,"PingFang SC","AppleGothic",sans-serif;
+        color:#24324a;
+
+      }
+      h1{
+        font-size:32px;
+        color:#1946a5;
+        margin:0 0 16px
+      }
+      h2{
+        font-size:23px;
+        color:#1946a5;
+        margin-top:24px
+      }
+      p{
+        margin:8px 0 14px
+      }
+      table{
+        width:100%;
+        border-collapse:collapse;
+        margin:18px 0
+      }
+      th,td{
+        border:1px solid #cbd5e1;
+        padding:10px;
+        text-align:left
+      }
+      th{
+        background:#e8efff
+      }
+      blockquote{
+        border-left:4px solid #2563eb;
+        padding-left:14px;
+        color:#486080
+      }
+      img{
+        width:180px
+      }
+      pre{
+        background:#f1f5f9;
+        padding:14px
+      }
+    </style>
+  </head>
+  <body>
+    <style>
+      [data-colite-slide]{
+        width:960px;
+        height:540px;
+        position:relative;
+        padding:40px;
+        background:#f2f6ff;
+        margin-bottom:20px;
+        overflow:hidden
+      }
+      [data-colite-slide] h1{
+        position:absolute;
+        left:48px;
+        top:40px;
+        width:850px;
+        height:68px;
+        font-size:40px
+      }
+      [data-colite-slide] p{
+        position:absolute;
+        left:48px;
+        top:125px;
+        width:760px;
+        height:90px;
+        font-size:24px
+      }
+      [data-colite-slide] table{
+        position:absolute;
+        left:48px;
+        top:230px;
+        width:850px;
+        font-size:20px
+      }
+    </style>
+    <section data-colite-slide="定位">
+      <h1>COLite · 本地文档生产</h1>
+      <p>面向普通用户、自动化程序与 AI Agent。<br>Lightweight · Local-first · Automation-ready · AI-native</p>
+      <div data-colite-shape="roundRect" style="position:absolute;left:48px;top:265px;width:180px;height:90px;background:#2563eb;color:white;text-align:center;padding-top:25px;font-size:25px">
+        一个共享核心
+      </div>
+      <img src="assets/mark.svg" style="position:absolute;left:640px;top:270px;width:240px;height:96px" alt="Architecture mark">
+    </section>
+    <section data-colite-slide="数据">
+      <h1>可编辑的内容与数据</h1>
+      <p>中文、繁體、日本語、한국어。主要文字与表格为原生对象。</p>
+      <table>
+        <tbody>
+          <tr>
+            <th>入口</th>
+            <th>使用者</th>
+            <th>能力</th>
+          </tr>
+          <tr>
+            <td>GUI</td>
+            <td>普通用户</td>
+            <td>编辑、预览与导出</td>
+          </tr>
+          <tr>
+            <td>CLI / MCP</td>
+            <td>自动化 / AI</td>
+            <td>编译、检查与渲染</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </body>
+</html>

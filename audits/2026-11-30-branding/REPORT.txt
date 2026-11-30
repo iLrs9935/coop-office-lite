@@ -1,0 +1,14 @@
+COLite 名称统一，2026-11-30
+
+本机应用：/Applications/COLite.app
+应用目录真实名称、CFBundleName 和 CFBundleDisplayName：COLite。
+首页可视标识与无障碍名称、主窗口/文档标题、Markdown 标题、多语言提示：COLite。
+CLI 命令仍为 colite，--version 显示 COLite 0.18.5-alpha。
+CLI 启动器和 Codex MCP 配置指向 /Applications/COLite.app/Contents/MacOS/colite。
+PDF Creator/Producer 署名已统一为 COLite，已转换样例并经 MCP 读取核对。
+源配置 productName 和 macOS 打包路径同步更新。
+
+校验：118 项设置界面检查、CJK/系统语言检查、生产前端校验通过。
+现有 PDF 应用名称回归检查通过；安装暂存 doctor 全项通过；安装签名检查通过。
+旧安装备份在 /Users/polaris/.Trash/colite-backup-20261130-142833-85256.app。
+当前已经打开的旧进程保留，重新启动应用后加载新界面。

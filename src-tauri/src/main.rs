@@ -1,20 +1,25 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app_quit;
+mod automation;
 mod bridge;
 mod cfb_directory;
 mod clipboard;
 mod converter;
+mod compiler_workbench;
 mod default_folders;
 mod dictionaries;
 mod dictionary_import;
 mod dmabuf_default;
+mod document_engine;
+mod editor_input;
 mod external_links;
 mod file_dialogs;
 mod file_ops;
 mod fonts_state;
 mod launch_args;
 mod markdown;
+mod mcp;
 mod new_window;
 mod note_separator;
 mod odf_links;
@@ -48,9 +53,7 @@ fn percent_decode_str(input: &str) -> String {
     let mut i = 0;
     while i < bytes.len() {
         if bytes[i] == b'%' && i + 2 < bytes.len() {
-            if let Ok(val) = u8::from_str_radix(
-                &input[i + 1..i + 3], 16
-            ) {
+            if let Ok(val) = u8::from_str_radix(&input[i + 1..i + 3], 16) {
                 out.push(val);
                 i += 3;
                 continue;
@@ -189,11 +192,11 @@ fn take_main_window_config(windows: &mut [WindowConfig]) -> WindowConfig {
     config
 }
 
-fn build_main_window(
-    app: &tauri::App,
-    config: &WindowConfig,
-) -> tauri::Result<()> {
+fn build_main_window(app: &tauri::App, config: &WindowConfig) -> tauri::Result<()> {
+    let system_locales: Vec<_> = sys_locale::get_locales().collect();
+    let system_locales = serde_json::to_string(&system_locales)?;
     tauri::WebviewWindowBuilder::from_config(app.handle(), config)?
+        .initialization_script(format!("window._eoSystemLocales = {system_locales};"))
         .on_new_window(external_links::handle_new_window)
         .build()?;
     Ok(())
@@ -359,6 +362,38 @@ fn main() {
     #[cfg_attr(not(target_os = "linux"), allow(unused_mut))]
     let mut context = tauri::generate_context!();
 
+    let launch_args = match automation::launch(std::env::args_os().skip(1).collect()) {
+        Ok(automation::Launch::Desktop(args)) => args,
+        Ok(automation::Launch::Headless(args)) => {
+            let resources = tauri::utils::platform::resource_dir(
+                context.package_info(),
+                &tauri::utils::Env::default(),
+            )
+            .map_err(|error| error.to_string());
+            let mut automation = automation::Automation::new(
+                resources,
+                app_exe_dir(),
+                context.package_info().version.to_string(),
+            );
+            let exit = match automation.cli(&args) {
+                Ok(code) => code,
+                Err(error) => {
+                    eprintln!(
+                        "{}",
+                        document_engine::protocol::envelope("cli", Err(error.clone()))
+                    );
+                    error.exit_code()
+                }
+            };
+            drop(automation);
+            std::process::exit(exit);
+        }
+        Err(error) => {
+            eprintln!("{error}");
+            std::process::exit(2);
+        }
+    };
+
     // WEBKIT_DISABLE_DMABUF_RENDERER is decided here, before anything starts
     // WebKitGTK (dmabuf_default.rs). A value the user set is left as it is.
     #[cfg(target_os = "linux")]
@@ -373,7 +408,10 @@ fn main() {
         Err(reason) => {
             // Without a temp folder of its own no document can be opened or
             // saved, and there is no log folder to write this to either.
-            eprintln!("Euro-Office Lite cannot start: no usable temp folder ({})", reason);
+            eprintln!(
+                "COLite cannot start: no usable temp folder ({})",
+                reason
+            );
             std::process::exit(1);
         }
     };
@@ -392,7 +430,7 @@ fn main() {
         &temp_root,
         &instance_id,
         &format!(
-            "[STARTUP] Euro Office Lite {} platform={} arch={}",
+            "[STARTUP] COLite {} platform={} arch={}",
             app_version,
             std::env::consts::OS,
             std::env::consts::ARCH
@@ -431,8 +469,8 @@ fn main() {
             .map(|value| value.trim_matches('"'))
             .unwrap_or("unknown");
         let session = std::env::var("XDG_SESSION_TYPE").unwrap_or_else(|_| "unknown".to_string());
-        let desktop = std::env::var("XDG_CURRENT_DESKTOP")
-            .unwrap_or_else(|_| "unknown".to_string());
+        let desktop =
+            std::env::var("XDG_CURRENT_DESKTOP").unwrap_or_else(|_| "unknown".to_string());
         let dmabuf_value = std::env::var(dmabuf_default::ENV_NAME).ok();
         let mut dmabuf_field =
             dmabuf_default::log_field(dmabuf_value.as_deref(), dmabuf.decision.reason);
@@ -448,7 +486,7 @@ fn main() {
         ));
     }
 
-    let launch = launch_args::parse_launch_args(std::env::args().skip(1));
+    let launch = launch_args::parse_launch_args(launch_args);
     let new_window = launch.new_window;
     // The choice saved in Configuración; only Linux keeps one.
     let saved_title_bar = title_bar_setting::load(&context.config().identifier);
@@ -561,6 +599,7 @@ fn main() {
             save_suggestion: Mutex::new(None),
             title_bar_args: launch_args::title_bar_options(&launch),
         })
+        .manage(compiler_workbench::WorkbenchState::default())
         .manage(presentation::PresentationState::default())
         .manage(presentation::FullscreenFocus::default())
         .invoke_handler(tauri::generate_handler![
@@ -619,6 +658,7 @@ fn main() {
             dictionaries::list_user_dictionaries,
             dictionary_import::import_dictionary,
             presentation::set_presentation_fullscreen,
+            compiler_workbench::compiler_action,
             markdown::read_markdown,
             markdown::new_markdown,
             markdown::export_markdown_html,
@@ -1094,7 +1134,7 @@ fn main() {
             Ok(())
         })
         .build(context)
-        .expect("error running Euro-Office Lite")
+        .expect("error running COLite")
         .run(|app_handle, event| match event {
             tauri::RunEvent::Exit => app_quit::on_exit(&app_handle.state::<AppState>()),
             // The Finder hands files over here, not as launch arguments.
@@ -1196,7 +1236,10 @@ fn start_font_generation(
     if !cache_ready && started.is_none() {
         log_startup("ERROR: could not start the font cache thread");
         fonts.finish(fonts_state::FontsStatus::Failed);
-        let _ = app.emit(fonts_state::FONTS_READY_EVENT, fonts_state::FontsStatus::Failed);
+        let _ = app.emit(
+            fonts_state::FONTS_READY_EVENT,
+            fonts_state::FontsStatus::Failed,
+        );
     }
 }
 
@@ -1243,7 +1286,12 @@ fn app_exe_dir() -> Option<std::path::PathBuf> {
 
 // Runs x2t's font scan into `fontdata_dir` and reports whether it succeeded.
 fn generate_fonts(fontdata_dir: &std::path::Path, binaries_dir: &std::path::Path) -> bool {
-    x2t_task::generate_fonts(fontdata_dir, binaries_dir, app_exe_dir().as_deref(), &log_startup)
+    x2t_task::generate_fonts(
+        fontdata_dir,
+        binaries_dir,
+        app_exe_dir().as_deref(),
+        &log_startup,
+    )
 }
 
 #[cfg(test)]
@@ -1334,7 +1382,10 @@ mod font_startup_tests {
             &binaries_dir,
             &x2t_task::font_scan_dirs(&binaries_dir),
         ));
-        assert!(temp_layout::current_font_generation(&font_root).is_none(), "the cache starts cold");
+        assert!(
+            temp_layout::current_font_generation(&font_root).is_none(),
+            "the cache starts cold"
+        );
 
         let fonts = std::sync::Arc::new(fonts_state::FontsState::pending());
         let (root, dir) = (font_root.clone(), binaries_dir.clone());
@@ -1351,10 +1402,18 @@ mod font_startup_tests {
         assert_eq!(fonts.status(), fonts_state::FontsStatus::Pending);
         let status = fonts.wait_settled(Duration::from_secs(300));
         let build = started.elapsed();
-        eprintln!("startup returned after {:?}, cache built after {:?}", startup, build);
+        eprintln!(
+            "startup returned after {:?}, cache built after {:?}",
+            startup, build
+        );
         assert_eq!(status, fonts_state::FontsStatus::Ready);
         assert!(temp_layout::current_font_generation(&font_root).is_some());
-        assert!(startup < build / 10, "startup {:?} vs build {:?}", startup, build);
+        assert!(
+            startup < build / 10,
+            "startup {:?} vs build {:?}",
+            startup,
+            build
+        );
         let _ = std::fs::remove_dir_all(&font_root);
     }
 }
@@ -1393,7 +1452,10 @@ mod capability_tests {
     #[test]
     fn the_webview_has_no_window_write_permission() {
         let permissions = permissions();
-        for refused in ["core:window:allow-set-fullscreen", "core:window:allow-set-always-on-top"] {
+        for refused in [
+            "core:window:allow-set-fullscreen",
+            "core:window:allow-set-always-on-top",
+        ] {
             assert!(!permissions.iter().any(|p| p == refused), "{refused}");
         }
     }

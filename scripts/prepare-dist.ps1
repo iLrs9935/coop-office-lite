@@ -101,13 +101,21 @@ function Copy-SingleFile {
 
 # --- Root files ---
 Copy-SingleFile "$src\index.html"  "$dist\index.html"  "index.html"
+Copy-SingleFile "$src\editor-locale-overrides.json" "$dist\editor-locale-overrides.json" "editor-locale-overrides.json"
+Copy-SingleFile "$src\ui-language.js" "$dist\ui-language.js" "ui-language.js"
 Copy-SingleFile "$src\bridge.js"   "$dist\bridge.js"   "bridge.js"
 Copy-SingleFile "$src\button-hint-patch.js" "$dist\button-hint-patch.js" "button-hint-patch.js"
 Copy-SingleFile "$src\font-patches.js"      "$dist\font-patches.js"      "font-patches.js"
 Copy-SingleFile "$src\editor-patches.js"    "$dist\editor-patches.js"    "editor-patches.js"
+Copy-Tree "$src\pdf-canvas" "$dist\pdf-canvas" @() "src/pdf-canvas"
 
 # --- Markdown page and its libraries ---
 Copy-Tree "$src\markdown" "$dist\markdown" @() "src/markdown"
+
+# --- HTML workbench ---
+foreach ($file in @('workbench.html','workbench.js','workbench.css','i18n.json')) {
+    Copy-SingleFile "$src\compiler\$file" "$dist\compiler\$file" "compiler/$file"
+}
 
 # --- Fonts ---
 Copy-Tree "$src\fonts" "$dist\fonts" @() "src/fonts"

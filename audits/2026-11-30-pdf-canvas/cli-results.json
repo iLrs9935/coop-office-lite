@@ -1,0 +1,13 @@
+{
+  "ok": true,
+  "checks": [
+    "Installed CLI object enumeration uses real PDF scanner",
+    "Stable identities within exact file version",
+    "File edits invalidate document-version identity",
+    "Text, images and shapes retain native mm geometry",
+    "Page rotations reported without changing PDF coordinates",
+    "Actual stdio MCP lists and invokes read-only pdf_objects"
+  ],
+  "objects_on_first_page": 10,
+  "version": "COLite 0.20.0-alpha"
+}

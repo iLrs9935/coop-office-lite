@@ -129,6 +129,9 @@ jobs:
           $logFile = Join-Path $env:TEMP "euro-office-lite\prepare-dist.log"
           if (Test-Path $logFile) { Get-Content $logFile }
 
+      - name: Stage HTML compiler and standalone runtime
+        run: node scripts/stage-compiler.mjs --target ${{ matrix.target }}
+
       - name: Build Tauri installer
         shell: pwsh
         run: |

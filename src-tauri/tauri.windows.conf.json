@@ -36,7 +36,10 @@
       "editors/sdkjs/common/Native/*": "editors/sdkjs/common/Native/",
       "editors/sdkjs/common/AllFonts.js": "editors/sdkjs/common/AllFonts.js",
       "editors/sdkjs/common/libfont/engine/*": "editors/sdkjs/common/libfont/engine/",
-      "editors/web-apps/vendor/xregexp/*": "editors/web-apps/vendor/xregexp/"
+      "editors/web-apps/vendor/xregexp/*": "editors/web-apps/vendor/xregexp/",
+      "compiler/": "compiler/",
+      "automation/": "automation/",
+      "ui-language.js": "ui-language.js"
     }
   }
 }

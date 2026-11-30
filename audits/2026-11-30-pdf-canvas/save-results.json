@@ -1,0 +1,14 @@
+{
+  "ok": true,
+  "checks": [
+    "Saved PDF reopens with five pages",
+    "Original text remains selectable on edited and untouched pages",
+    "Keyboard text edit survives save and reopen",
+    "Edited page retains independent native image objects",
+    "Selection handles and workspace guides create no PDF annotations",
+    "All untouched page content streams and image bytes preserved",
+    "Untouched pages render identically including 90/180/270 degree pages"
+  ],
+  "output": "<project>/outputs/canvas-verification/edited.pdf",
+  "bytes": 68086
+}

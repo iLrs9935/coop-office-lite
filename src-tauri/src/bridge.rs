@@ -2,7 +2,7 @@ use crate::file_ops::AppState;
 use tauri::{State, WebviewWindow};
 
 // The window's title with no document, as tauri.conf.json sets it.
-pub const WINDOW_TITLE: &str = "Euro-Office Lite";
+pub const WINDOW_TITLE: &str = "COLite";
 
 // Sets the window's title, and shows it in the title bar tao adds on Wayland.
 pub fn set_title(window: &WebviewWindow, title: &str) -> tauri::Result<()> {
@@ -107,7 +107,7 @@ mod header_title_tests {
     use super::{header_in_event_box, set_header_title, WINDOW_TITLE};
     use gtk::prelude::*;
 
-    const DOCUMENT_TITLE: &str = "● Euro-Office Lite — report.docx";
+    const DOCUMENT_TITLE: &str = "● COLite — report.docx";
 
     fn header_bar() -> gtk::HeaderBar {
         gtk::HeaderBar::builder().title(WINDOW_TITLE).build()

@@ -97,13 +97,21 @@ copy_single_file() {
 
 # --- Root files ---
 copy_single_file "$SRC/index.html" "$DIST/index.html" "index.html"
+copy_single_file "$SRC/editor-locale-overrides.json" "$DIST/editor-locale-overrides.json" "editor-locale-overrides.json"
+copy_single_file "$SRC/ui-language.js" "$DIST/ui-language.js" "ui-language.js"
 copy_single_file "$SRC/bridge.js"  "$DIST/bridge.js"  "bridge.js"
 copy_single_file "$SRC/button-hint-patch.js" "$DIST/button-hint-patch.js" "button-hint-patch.js"
 copy_single_file "$SRC/font-patches.js"      "$DIST/font-patches.js"      "font-patches.js"
 copy_single_file "$SRC/editor-patches.js"    "$DIST/editor-patches.js"    "editor-patches.js"
+copy_tree "$SRC/pdf-canvas" "$DIST/pdf-canvas" "src/pdf-canvas"
 
 # --- Markdown page and its libraries ---
 copy_tree "$SRC/markdown" "$DIST/markdown" "src/markdown"
+
+# --- HTML workbench (no build dependencies in the frontend) ---
+for file in workbench.html workbench.js workbench.css i18n.json; do
+    copy_single_file "$SRC/compiler/$file" "$DIST/compiler/$file" "compiler/$file"
+done
 
 # --- Fonts ---
 copy_tree "$SRC/fonts" "$DIST/fonts" "src/fonts"

@@ -1,7 +1,7 @@
 {
-  "productName": "Euro-Office-Lite",
+  "productName": "COLite",
   "mainBinaryName": "euro-office-lite",
-  "version": "0.18.5-alpha",
+  "version": "0.20.0-alpha",
   "identifier": "org.euro-office.lite",
   "build": {
     "frontendDist": "../src-dist",
@@ -11,7 +11,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
-        "title": "Euro-Office Lite",
+        "title": "COLite",
         "width": 1280,
         "height": 800,
         "resizable": true
@@ -19,95 +19,182 @@
     ],
     "security": {
       "csp": {
-        "default-src": ["'self'"],
-        "script-src": ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'", "'unsafe-inline'"],
-        "style-src": ["'self'", "'unsafe-inline'"],
-        "img-src": ["'self'", "data:", "blob:", "ascdesktop:", "http://ascdesktop.localhost"],
-        "font-src": ["'self'", "data:", "blob:", "ascdesktop:", "http://ascdesktop.localhost"],
-        "media-src": ["'self'", "data:", "blob:", "ascdesktop:", "http://ascdesktop.localhost"],
-        "connect-src": ["'self'", "data:", "blob:", "ascdesktop:", "http://ascdesktop.localhost", "ipc:", "http://ipc.localhost"],
-        "worker-src": ["'self'", "blob:"],
-        "frame-src": ["'self'", "blob:"],
-        "object-src": ["'none'"],
-        "base-uri": ["'self'"],
-        "form-action": ["'none'"]
+        "default-src": [
+          "'self'"
+        ],
+        "script-src": [
+          "'self'",
+          "'unsafe-eval'",
+          "'wasm-unsafe-eval'",
+          "'unsafe-inline'"
+        ],
+        "style-src": [
+          "'self'",
+          "'unsafe-inline'"
+        ],
+        "img-src": [
+          "'self'",
+          "data:",
+          "blob:",
+          "ascdesktop:",
+          "http://ascdesktop.localhost"
+        ],
+        "font-src": [
+          "'self'",
+          "data:",
+          "blob:",
+          "ascdesktop:",
+          "http://ascdesktop.localhost"
+        ],
+        "media-src": [
+          "'self'",
+          "data:",
+          "blob:",
+          "ascdesktop:",
+          "http://ascdesktop.localhost"
+        ],
+        "connect-src": [
+          "'self'",
+          "data:",
+          "blob:",
+          "ascdesktop:",
+          "http://ascdesktop.localhost",
+          "ipc:",
+          "http://ipc.localhost"
+        ],
+        "worker-src": [
+          "'self'",
+          "blob:"
+        ],
+        "frame-src": [
+          "'self'",
+          "blob:"
+        ],
+        "object-src": [
+          "'none'"
+        ],
+        "base-uri": [
+          "'self'"
+        ],
+        "form-action": [
+          "'none'"
+        ]
       },
       "dangerousDisableAssetCspModification": true
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
-    "icon": ["icons/icon.ico", "icons/icon.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/32x32.png", "icons/256x256.png"],
-    "externalBin": ["binaries/x2t"],
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico",
+      "icons/icon.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/32x32.png",
+      "icons/256x256.png"
+    ],
+    "externalBin": [
+      "binaries/x2t"
+    ],
     "fileAssociations": [
       {
-        "ext": ["docx"],
+        "ext": [
+          "docx"
+        ],
         "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "description": "Document"
       },
       {
-        "ext": ["dotx"],
+        "ext": [
+          "dotx"
+        ],
         "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.template",
         "description": "Document Template"
       },
       {
-        "ext": ["doc"],
+        "ext": [
+          "doc"
+        ],
         "mimeType": "application/msword",
         "description": "Document"
       },
       {
-        "ext": ["odt"],
+        "ext": [
+          "odt"
+        ],
         "mimeType": "application/vnd.oasis.opendocument.text",
         "description": "Document"
       },
       {
-        "ext": ["rtf"],
+        "ext": [
+          "rtf"
+        ],
         "mimeType": "application/rtf",
         "description": "Document"
       },
       {
-        "ext": ["xlsx"],
+        "ext": [
+          "xlsx"
+        ],
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "description": "Spreadsheet"
       },
       {
-        "ext": ["xltx"],
+        "ext": [
+          "xltx"
+        ],
         "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
         "description": "Spreadsheet Template"
       },
       {
-        "ext": ["xls"],
+        "ext": [
+          "xls"
+        ],
         "mimeType": "application/vnd.ms-excel",
         "description": "Spreadsheet"
       },
       {
-        "ext": ["ods"],
+        "ext": [
+          "ods"
+        ],
         "mimeType": "application/vnd.oasis.opendocument.spreadsheet",
         "description": "Spreadsheet"
       },
       {
-        "ext": ["csv"],
+        "ext": [
+          "csv"
+        ],
         "mimeType": "text/csv",
         "description": "Spreadsheet"
       },
       {
-        "ext": ["pptx"],
+        "ext": [
+          "pptx"
+        ],
         "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         "description": "Presentation"
       },
       {
-        "ext": ["potx"],
+        "ext": [
+          "potx"
+        ],
         "mimeType": "application/vnd.openxmlformats-officedocument.presentationml.template",
         "description": "Presentation Template"
       },
       {
-        "ext": ["ppt"],
+        "ext": [
+          "ppt"
+        ],
         "mimeType": "application/vnd.ms-powerpoint",
         "description": "Presentation"
       },
       {
-        "ext": ["odp"],
+        "ext": [
+          "odp"
+        ],
         "mimeType": "application/vnd.oasis.opendocument.presentation",
         "description": "Presentation"
       }
@@ -121,12 +208,39 @@
         "installerHooks": "nsis/installer-hooks.nsh",
         "displayLanguageSelector": true,
         "languages": [
-          "English", "Spanish", "French", "German", "Italian", "Portuguese",
-          "Russian", "Ukrainian", "Arabic", "Bulgarian", "Catalan", "Czech",
-          "Danish", "Dutch", "Finnish", "Greek", "Hebrew", "Hungarian",
-          "Indonesian", "Japanese", "Korean", "Norwegian", "Polish",
-          "PortugueseBR", "Romanian", "SerbianLatin", "Slovak", "Slovenian",
-          "Swedish", "Turkish", "Vietnamese", "SimpChinese", "TradChinese"
+          "English",
+          "Spanish",
+          "French",
+          "German",
+          "Italian",
+          "Portuguese",
+          "Russian",
+          "Ukrainian",
+          "Arabic",
+          "Bulgarian",
+          "Catalan",
+          "Czech",
+          "Danish",
+          "Dutch",
+          "Finnish",
+          "Greek",
+          "Hebrew",
+          "Hungarian",
+          "Indonesian",
+          "Japanese",
+          "Korean",
+          "Norwegian",
+          "Polish",
+          "PortugueseBR",
+          "Romanian",
+          "SerbianLatin",
+          "Slovak",
+          "Slovenian",
+          "Swedish",
+          "Turkish",
+          "Vietnamese",
+          "SimpChinese",
+          "TradChinese"
         ]
       }
     }

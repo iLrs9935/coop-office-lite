@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>COLite document</title>
+    <style>
+      @page {
+         size: A4;
+         margin: 16mm;
+
+      }
+       body {
+        font:16px/1.6 Arial,"PingFang SC","AppleGothic",sans-serif;
+        color:#24324a;
+
+      }
+      h1{
+        font-size:32px;
+        color:#1946a5;
+        margin:0 0 16px
+      }
+      h2{
+        font-size:23px;
+        color:#1946a5;
+        margin-top:24px
+      }
+      p{
+        margin:8px 0 14px
+      }
+      table{
+        width:100%;
+        border-collapse:collapse;
+        margin:18px 0
+      }
+      th,td{
+        border:1px solid #cbd5e1;
+        padding:10px;
+        text-align:left
+      }
+      th{
+        background:#e8efff
+      }
+      blockquote{
+        border-left:4px solid #2563eb;
+        padding-left:14px;
+        color:#486080
+      }
+      img{
+        width:180px
+      }
+      pre{
+        background:#f1f5f9;
+        padding:14px
+      }
+    </style>
+  </head>
+  <body>
+    <h1>项目实施说明</h1>
+    <p>文档编号：COL-2026-001　版本：1.0</p>
+    <h2>1. 目的与范围</h2>
+    <p>建立统一、可编辑、可重复生成的业务资料。<strong>重点内容</strong>、<em>补充说明</em>和<u>核对事项</u>将保留原生文本格式。</p>
+    <h3>1.1 交付原则</h3>
+    <ol>
+      <li>保留语义结构</li>
+      <li>采用明确的分页</li>
+      <li>记录样式降级</li>
+    </ol>
+    <table>
+      <tbody>
+        <tr>
+          <th colspan="2">审批记录（示例内容，不触发程序审批）</th>
+        </tr>
+        <tr>
+          <td rowspan="2">文档负责人</td>
+          <td>编制：资料组</td>
+        </tr>
+        <tr>
+          <td>校核：业务组</td>
+        </tr>
+      </tbody>
+    </table>
+    <img src="assets/mark.svg" alt="Document illustration">
+    <div data-colite-page-break="before">
+      <h2>2. 实施步骤</h2>
+      <p>中文及多语言文本：簡體與繁體、日本語、한국어。</p>
+      <p>文档中的图片仅用于插图，正文与表格仍可编辑。</p>
+    </div>
+  </body>
+</html>

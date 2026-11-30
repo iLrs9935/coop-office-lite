@@ -40,7 +40,9 @@ function stubFactory(listeners) {
 const settle = async () => { for (let i = 0; i < 30; i++) await new Promise((resolve) => setImmediate(resolve)); };
 
 // The page with a .md open; `pending` is what the Finder has queued.
-async function openPage({ pending = [], newWindowAnswer = 'opened', picked = null } = {}) {
+async function openPage({
+  pending = [], newWindowAnswer = 'opened', picked = null, systemLocales = [], language = null,
+} = {}) {
   const listeners = {};
   const events = {};
   const stub = stubFactory(listeners);
@@ -62,12 +64,18 @@ async function openPage({ pending = [], newWindowAnswer = 'opened', picked = nul
   const documentListeners = {};
   const sandbox = {
     TextDecoder, TextEncoder, URLSearchParams, atob, btoa, navigator: { language: 'en' },
+    _eoSystemLocales: systemLocales,
+    localStorage: { getItem: () => language },
     setTimeout: () => 0, clearTimeout() {},
     location: { search: '?token=t', pathname: '/markdown/markdown.html', href: '' },
     history: { replaceState() {} },
     document: {
       getElementById: stub,
-      querySelectorAll: () => [],
+      querySelectorAll: () => {
+        const save = stub('md-save');
+        save.dataset = { i18n: 'save' };
+        return [save];
+      },
       documentElement: stub('html'),
       addEventListener: (type, listener) => { documentListeners[type] = listener; },
     },
@@ -88,7 +96,8 @@ async function openPage({ pending = [], newWindowAnswer = 'opened', picked = nul
   const markdownJs = process.argv[2]
     ? path.resolve(process.argv[2])
     : path.join(projectRoot, 'src', 'markdown', 'markdown.js');
-  for (const source of [path.join(projectRoot, 'src', 'markdown', 'markdown-text.js'), markdownJs]) {
+  for (const source of [path.join(projectRoot, 'src', 'markdown', 'markdown-text.js'),
+    path.join(projectRoot, 'src', 'ui-language.js'), markdownJs]) {
     vm.runInContext(await readFile(source, 'utf8'), sandbox, { filename: source });
   }
   listeners['md-preview:load']();
@@ -105,6 +114,8 @@ async function openPage({ pending = [], newWindowAnswer = 'opened', picked = nul
     });
     await settle();
   };
+  env.lang = stub('html').lang;
+  env.saveLabel = stub('md-save').textContent;
   return env;
 }
 
@@ -144,6 +155,17 @@ for (const newDocument of [true, false]) {
   await env.handOver({ token: 'tok-x', name: newDocument ? 'Letter.dotx' : 'report.docx', newDocument });
   check(results, `"open in another window" is told (${newDocument ? 'new document' : 'edit'})`,
     env.messages.length === 1, env.messages.join(' | '));
+}
+
+for (const [systemLocales, language, expectedLang, expectedLabel] of [
+  [['zh-CN'], null, 'zh', '保存'],
+  [['zh-HK'], null, 'zh-tw', '儲存'],
+  [['unavailable', 'ja-JP'], null, 'ja', '保存'],
+  [['ja-JP'], 'ko', 'ko', '저장'],
+]) {
+  const env = await openPage({ systemLocales, language });
+  check(results, `the Markdown page uses the ${expectedLang} locale and labels`,
+    env.lang === expectedLang && env.saveLabel === expectedLabel);
 }
 
 finish(results);

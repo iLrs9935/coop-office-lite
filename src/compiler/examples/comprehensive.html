@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>COLite comprehensive</title>
+    <style>
+      @page {
+         size: A4;
+         margin: 16mm;
+
+      }
+       body {
+        font:16px/1.6 Arial,"PingFang SC","AppleGothic",sans-serif;
+        color:#24324a;
+
+      }
+      h1{
+        font-size:32px;
+        color:#1946a5;
+        margin:0 0 16px
+      }
+      h2{
+        font-size:23px;
+        color:#1946a5;
+        margin-top:24px
+      }
+      p{
+        margin:8px 0 14px
+      }
+      table{
+        width:100%;
+        border-collapse:collapse;
+        margin:18px 0
+      }
+      th,td{
+        border:1px solid #cbd5e1;
+        padding:10px;
+        text-align:left
+      }
+      th{
+        background:#e8efff
+      }
+      blockquote{
+        border-left:4px solid #2563eb;
+        padding-left:14px;
+        color:#486080
+      }
+      img{
+        width:180px
+      }
+      pre{
+        background:#f1f5f9;
+        padding:14px
+      }
+    </style>
+  </head>
+  <body>
+    <section data-colite-target="pdf,docx,md">
+      <h1>2026 运营报告 / Business Report</h1>
+      <p><strong>COLite</strong> · 本地优先 · 一次创作，多格式交付</p>
+      <img src="assets/mark.svg" alt="COLite report mark">
+      <h2>一、执行摘要</h2>
+      <p>本报告包含简体中文、繁體中文、日本語、한국어 and English。数据与文字保持可编辑。</p>
+      <ol>
+        <li>整理结构化数据</li>
+        <li>
+          编译正式文档
+          <ul>
+            <li>保留标题与表格</li>
+            <li>提供明确转换报告</li>
+          </ul>
+        </li>
+        <li>渲染后进行视觉核对</li>
+      </ol>
+      <blockquote>AI 负责创作，COLite 负责确定性的本地编译。</blockquote>
+      <table data-colite-sheet="业务数据">
+        <tbody>
+          <tr>
+            <th>项目</th>
+            <th>本期</th>
+            <th>完成状态</th>
+          </tr>
+          <tr>
+            <td>交付资料</td>
+            <td data-colite-type="number">128</td>
+            <td>完成</td>
+          </tr>
+          <tr>
+            <td>满意度</td>
+            <td data-colite-type="number" data-colite-cell-format="0.0%">0.96</td>
+            <td>达标</td>
+          </tr>
+        </tbody>
+      </table>
+      <section data-colite-page-break="before">
+        <h2>二、下一阶段</h2>
+        <p>继续完善自动化闭环，并保留每个目标格式的质量报告。</p>
+        <p>使用 <a href="https://example.com">参考链接</a> 或 <code>colite compile</code> 交付文件。</p>
+      </section>
+    </section>
+    <section data-colite-target="pdf,docx,xlsx,md">
+      <h1>2026 项目预算</h1>
+      <table data-colite-sheet="预算">
+        <tbody>
+          <tr>
+            <th>项目</th>
+            <th>数量</th>
+            <th>单价</th>
+            <th>总额</th>
+          </tr>
+          <tr>
+            <td>设备</td>
+            <td data-colite-type="number">3</td>
+            <td data-colite-type="number" data-colite-cell-format="#,##0.00">1200</td>
+            <td data-colite-formula="B2*C2" data-colite-value="3600" data-colite-cell-format="#,##0.00">3600</td>
+          </tr>
+          <tr>
+            <td>服务</td>
+            <td data-colite-type="number">2</td>
+            <td data-colite-type="number">800</td>
+            <td data-colite-formula="B3*C3" data-colite-value="1600">1600</td>
+          </tr>
+          <tr>
+            <td colspan="3">合计</td>
+            <td data-colite-formula="SUM(D2:D3)" data-colite-value="5200">5200</td>
+          </tr>
+        </tbody>
+      </table>
+      <table data-colite-sheet="计划">
+        <tbody>
+          <tr>
+            <th>日期</th>
+            <th>里程碑</th>
+            <th>已确认</th>
+          </tr>
+          <tr>
+            <td data-colite-type="date" data-colite-cell-format="yyyy-mm-dd">2026-12-01</td>
+            <td>准备资料</td>
+            <td data-colite-type="boolean">true</td>
+          </tr>
+          <tr>
+            <td data-colite-type="date">2026-12-15</td>
+            <td>完成交付</td>
+            <td data-colite-type="boolean">false</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+    <section data-colite-target="pptx">
+      <style>
+        [data-colite-slide]{
+          width:960px;
+          height:540px;
+          position:relative;
+          padding:40px;
+          background:#f2f6ff;
+          margin-bottom:20px;
+          overflow:hidden
+        }
+        [data-colite-slide] h1{
+          position:absolute;
+          left:48px;
+          top:40px;
+          width:850px;
+          height:68px;
+          font-size:40px
+        }
+        [data-colite-slide] p{
+          position:absolute;
+          left:48px;
+          top:125px;
+          width:760px;
+          height:90px;
+          font-size:24px
+        }
+        [data-colite-slide] table{
+          position:absolute;
+          left:48px;
+          top:230px;
+          width:850px;
+          font-size:20px
+        }
+      </style>
+      <section data-colite-slide="定位">
+        <h1>COLite · 本地文档生产</h1>
+        <p>面向普通用户、自动化程序与 AI Agent。<br>Lightweight · Local-first · Automation-ready · AI-native</p>
+        <div data-colite-shape="roundRect" style="position:absolute;left:48px;top:265px;width:180px;height:90px;background:#2563eb;color:white;text-align:center;padding-top:25px;font-size:25px">
+          一个共享核心
+        </div>
+        <img src="assets/mark.svg" style="position:absolute;left:640px;top:270px;width:240px;height:96px" alt="Architecture mark">
+      </section>
+      <section data-colite-slide="数据">
+        <h1>可编辑的内容与数据</h1>
+        <p>中文、繁體、日本語、한국어。主要文字与表格为原生对象。</p>
+        <table>
+          <tbody>
+            <tr>
+              <th>入口</th>
+              <th>使用者</th>
+              <th>能力</th>
+            </tr>
+            <tr>
+              <td>GUI</td>
+              <td>普通用户</td>
+              <td>编辑、预览与导出</td>
+            </tr>
+            <tr>
+              <td>CLI / MCP</td>
+              <td>自动化 / AI</td>
+              <td>编译、检查与渲染</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </section>
+    <style>
+      @font-face{
+        font-family:COLiteDemo;
+        src:url("assets/demo-font.ttf")
+      }
+       .local-font{
+        font-family:COLiteDemo,Arial
+      }
+    </style>
+    <p data-colite-target="pdf,docx,md" class="local-font">Local webfont example: COLite compiler.</p>
+  </body>
+</html>

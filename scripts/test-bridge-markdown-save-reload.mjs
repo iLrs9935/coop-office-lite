@@ -257,7 +257,7 @@ async function loadPage(backend, search) {
   };
   sandbox.window = sandbox;
   vm.createContext(sandbox);
-  for (const file of ['markdown-text.js', 'markdown.js']) {
+  for (const file of ['markdown-text.js', '../ui-language.js', 'markdown.js']) {
     const source = path.join(markdownDir, file);
     vm.runInContext(await readFile(source, 'utf8'), sandbox, { filename: source });
   }

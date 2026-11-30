@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>COLite markdown</title>
+    <style>
+      @page {
+         size: A4;
+         margin: 16mm;
+
+      }
+       body {
+        font:16px/1.6 Arial,"PingFang SC","AppleGothic",sans-serif;
+        color:#24324a;
+
+      }
+      h1{
+        font-size:32px;
+        color:#1946a5;
+        margin:0 0 16px
+      }
+      h2{
+        font-size:23px;
+        color:#1946a5;
+        margin-top:24px
+      }
+      p{
+        margin:8px 0 14px
+      }
+      table{
+        width:100%;
+        border-collapse:collapse;
+        margin:18px 0
+      }
+      th,td{
+        border:1px solid #cbd5e1;
+        padding:10px;
+        text-align:left
+      }
+      th{
+        background:#e8efff
+      }
+      blockquote{
+        border-left:4px solid #2563eb;
+        padding-left:14px;
+        color:#486080
+      }
+      img{
+        width:180px
+      }
+      pre{
+        background:#f1f5f9;
+        padding:14px
+      }
+    </style>
+  </head>
+  <body>
+    <h1>COLite 项目笔记</h1>
+    <p>用 <strong>标准 HTML</strong> 组织内容，再编译为 <em>Markdown</em>。<del>过期事项</del>保留删除线。</p>
+    <h2>操作步骤</h2>
+    <ol>
+      <li>编辑 HTML</li>
+      <li>选择目标格式</li>
+      <li>检查结构化报告</li>
+    </ol>
+    <blockquote><p>普通用户也能直接使用，不需要 API Key。</p></blockquote>
+    <pre><code>colite compile note.html --to md -o note.md</code></pre>
+    <table>
+      <tbody>
+        <tr>
+          <th>能力</th>
+          <th>状态</th>
+        </tr>
+        <tr>
+          <td>本地编译</td>
+          <td>可用</td>
+        </tr>
+      </tbody>
+    </table>
+    <p>参阅 <a href="https://example.com">使用说明</a>。</p>
+    <img src="assets/mark.svg" alt="Local illustration">
+  </body>
+</html>

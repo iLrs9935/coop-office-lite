@@ -6,6 +6,7 @@
   ],
   "permissions": [
     "core:default",
+    "allow-compiler-action",
     "dialog:allow-message",
     "dialog:allow-confirm",
     "allow-open-file",

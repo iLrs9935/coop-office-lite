@@ -159,7 +159,9 @@ function commands(env) {
     /querySelector\('\.btn\[data-new-from-template\]'\)\.addEventListener\('click'[\s\S]{0,120}window\._eoNewFromTemplate\(\)/.test(patches));
 }
 
-for (const [lang, label] of [['es', 'Plantillas'], ['ja', 'テンプレート']]) {
+for (const [lang, label] of [
+  ['es', 'Plantillas'], ['zh', '模板'], ['zh-tw', '範本'], ['ja', 'テンプレート'], ['ko', '서식 파일'],
+]) {
   const env = await setup({ picked: null });
   env.bridge.run(`window._eoCurrentLang = ${JSON.stringify(lang)}`);
   await env.bridge.run('_eoNewFromTemplate()');
@@ -176,7 +178,7 @@ for (const [lang, label] of [['es', 'Plantillas'], ['ja', 'テンプレート']]
   }))`));
   env.bridge.stopTimers();
   check(results, `the ${langs.length} interface languages all have both texts`,
-    langs.length === 10 && missing.length === 0, 'missing: ' + missing.join());
+    missing.length === 0, 'missing: ' + missing.join());
 }
 
 // The first Save As of the new document.

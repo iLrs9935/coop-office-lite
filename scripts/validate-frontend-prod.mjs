@@ -22,10 +22,16 @@ function requireFile(relativePath) {
 
 const required = [
   'index.html',
+  'editor-locale-overrides.json',
+  'ui-language.js',
   'bridge.js',
   'button-hint-patch.js',
   'font-patches.js',
   'editor-patches.js',
+  'pdf-canvas/geometry.js',
+  'pdf-canvas/service.js',
+  'pdf-canvas/ui.js',
+  'pdf-canvas/canvas.css',
   'markdown/markdown.html',
   'markdown/markdown.js',
   'markdown/markdown-text.js',
@@ -101,8 +107,12 @@ for (const editor of [
     `web-apps/apps/${editor}/main/app.js`,
     `web-apps/apps/${editor}/main/resources/css/app.css`,
   );
+  for (const locale of ['zh', 'zh-tw', 'ja', 'ko']) {
+    required.push(`web-apps/apps/${editor}/main/locale/${locale}.json`);
+  }
 }
 
+required.push('compiler/workbench.html','compiler/workbench.js','compiler/workbench.css','compiler/i18n.json');
 required.forEach(requireFile);
 
 const editorPatchesPath = path.join(distRoot, 'editor-patches.js');

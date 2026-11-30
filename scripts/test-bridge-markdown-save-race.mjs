@@ -62,7 +62,7 @@ const sandbox = {
 };
 sandbox.window = sandbox;
 vm.createContext(sandbox);
-for (const file of ['markdown-text.js', 'markdown.js']) {
+for (const file of ['markdown-text.js', '../ui-language.js', 'markdown.js']) {
   const source = path.join(projectRoot, 'src', 'markdown', file);
   vm.runInContext(await readFile(source, 'utf8'), sandbox, { filename: source });
 }

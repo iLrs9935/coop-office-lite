@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <title>COLite report</title>
+    <style>
+      @page {
+         size: A4;
+         margin: 16mm;
+
+      }
+       body {
+        font:16px/1.6 Arial,"PingFang SC","AppleGothic",sans-serif;
+        color:#24324a;
+
+      }
+      h1{
+        font-size:32px;
+        color:#1946a5;
+        margin:0 0 16px
+      }
+      h2{
+        font-size:23px;
+        color:#1946a5;
+        margin-top:24px
+      }
+      p{
+        margin:8px 0 14px
+      }
+      table{
+        width:100%;
+        border-collapse:collapse;
+        margin:18px 0
+      }
+      th,td{
+        border:1px solid #cbd5e1;
+        padding:10px;
+        text-align:left
+      }
+      th{
+        background:#e8efff
+      }
+      blockquote{
+        border-left:4px solid #2563eb;
+        padding-left:14px;
+        color:#486080
+      }
+      img{
+        width:180px
+      }
+      pre{
+        background:#f1f5f9;
+        padding:14px
+      }
+    </style>
+  </head>
+  <body>
+    <h1>2026 运营报告 / Business Report</h1>
+    <p><strong>COLite</strong> · 本地优先 · 一次创作，多格式交付</p>
+    <img src="assets/mark.svg" alt="COLite report mark">
+    <h2>一、执行摘要</h2>
+    <p>本报告包含简体中文、繁體中文、日本語、한국어 and English。数据与文字保持可编辑。</p>
+    <ol>
+      <li>整理结构化数据</li>
+      <li>
+        编译正式文档
+        <ul>
+          <li>保留标题与表格</li>
+          <li>提供明确转换报告</li>
+        </ul>
+      </li>
+      <li>渲染后进行视觉核对</li>
+    </ol>
+    <blockquote>AI 负责创作，COLite 负责确定性的本地编译。</blockquote>
+    <table data-colite-sheet="业务数据">
+      <tbody>
+        <tr>
+          <th>项目</th>
+          <th>本期</th>
+          <th>完成状态</th>
+        </tr>
+        <tr>
+          <td>交付资料</td>
+          <td data-colite-type="number">128</td>
+          <td>完成</td>
+        </tr>
+        <tr>
+          <td>满意度</td>
+          <td data-colite-type="number" data-colite-cell-format="0.0%">0.96</td>
+          <td>达标</td>
+        </tr>
+      </tbody>
+    </table>
+    <section data-colite-page-break="before">
+      <h2>二、下一阶段</h2>
+      <p>继续完善自动化闭环，并保留每个目标格式的质量报告。</p>
+      <p>使用 <a href="https://example.com">参考链接</a> 或 <code>colite compile</code> 交付文件。</p>
+    </section>
+  </body>
+</html>

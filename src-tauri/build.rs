@@ -1,6 +1,7 @@
 // Commands the webview may invoke. Each one also needs its allow-* permission
 // in a capability.
 const APP_COMMANDS: &[&str] = &[
+    "compiler_action",
     "open_file",
     "open_pdf",
     "save_file",
@@ -83,10 +84,20 @@ fn main() {
     // dependency check.
     for file in [
         "index.html",
+        "compiler/workbench.html",
+        "compiler/workbench.js",
+        "compiler/workbench.css",
+        "compiler/i18n.json",
+        "editor-locale-overrides.json",
+        "ui-language.js",
         "bridge.js",
         "button-hint-patch.js",
         "font-patches.js",
         "editor-patches.js",
+        "pdf-canvas/geometry.js",
+        "pdf-canvas/service.js",
+        "pdf-canvas/ui.js",
+        "pdf-canvas/canvas.css",
         "markdown/markdown.html",
         "markdown/markdown.js",
         "markdown/markdown-text.js",
@@ -96,6 +107,11 @@ fn main() {
         println!("cargo:rerun-if-changed=../src-dist/{file}");
     }
 
+    println!("cargo:rerun-if-changed=../src/automation/pdf-worker.cjs");
+    println!("cargo:rerun-if-changed=../src-dist/sdkjs/pdf/src/engine/drawingfile.js");
+    println!("cargo:rerun-if-changed=../src-dist/sdkjs/pdf/src/engine/drawingfile.wasm");
+
+    for file in ["../src/compiler/compiler.bundle.cjs","../src/compiler/spec.json","../src/compiler/examples/report.html","../src/compiler/examples/document.html","../src/compiler/examples/presentation.html","../src/compiler/examples/spreadsheet.html","../src/compiler/examples/markdown.html","../src/compiler/examples/comprehensive.html"] { println!("cargo:rerun-if-changed={file}"); }
     let manifest = tauri_build::AppManifest::new().commands(APP_COMMANDS);
     let attributes = tauri_build::Attributes::new().app_manifest(manifest);
     tauri_build::try_build(attributes).expect("failed to run tauri-build");

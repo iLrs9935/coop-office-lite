@@ -1,5 +1,48 @@
     const startScreen = document.getElementById('start-screen');
 
+    var editorLocaleOverrides;
+    function _editorLocaleOverrides(win, url, locale) {
+      if (['zh', 'zh-tw', 'ja', 'ko'].indexOf(locale) === -1) return null;
+      var path = new URL(url, win.document.baseURI).pathname;
+      var match = path.match(/\/([a-z]+editor)\/main\/locale\//);
+      if (!match) return null;
+
+      if (!editorLocaleOverrides) {
+        editorLocaleOverrides = window.fetch('editor-locale-overrides.json')
+          .then(function(response) { return response.json(); })
+          .catch(function(error) {
+            _log('[EO] Editor translations unavailable: ' + (error.message || error));
+            return {};
+          });
+      }
+      return editorLocaleOverrides.then(function(overrides) {
+        return (overrides[locale] || {})[match[1]] || null;
+      });
+    }
+
+    // Keep the editor's own translations when they are available.
+    function _installEditorLocaleFallback(win) {
+      if (win._eoLocalePatchApplied) return;
+      win._eoLocalePatchApplied = true;
+      var originalFetch = win.fetch;
+      win.fetch = function(url, options) {
+        var match = typeof url === 'string' && url.match(/locale\/([a-z][a-z-]*)\.json$/i);
+        if (!match || match[1] === 'en') return originalFetch.call(win, url, options);
+
+        var englishUrl = url.replace(/locale\/[a-z][a-z-]*\.json$/i, 'locale/en.json');
+        return Promise.all([
+          originalFetch.call(win, englishUrl, options).then(function(response) { return response.json(); }),
+          originalFetch.call(win, url, options).then(function(response) { return response.json(); }),
+          _editorLocaleOverrides(win, url, match[1])
+        ]).then(function(results) {
+          var merged = Object.assign({}, results[0], results[2], results[1]);
+          return new Response(JSON.stringify(merged), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        });
+      };
+    }
 
     function _installFrameDiagnostics(win) {
       try {
@@ -513,6 +556,9 @@
         try { hasADE = !!win.AscDesktopEditor; } catch(e) {}
 
         _installFrameDiagnostics(win);
+        if (_isPdfEditorFrame(win) && window.COLiteCanvas) {
+          window.COLiteCanvas.install(win);
+        }
 
         if (win && !hasADE) {
           try {
@@ -529,34 +575,7 @@
           win.RendererProcessVariable = window.RendererProcessVariable;
           win._eoLog = window._eoLog;
 
-          // Patch fetch to merge incomplete locale files with en.json fallback
-          if (!win._eoLocalePatchApplied) {
-            win._eoLocalePatchApplied = true;
-            var _origWinFetch = win.fetch;
-            win.fetch = function(url, options) {
-              if (typeof url === 'string' && /locale\/[a-z]([a-z-]*)?\.json$/i.test(url)) {
-                var langMatch = url.match(/locale\/([a-z]([a-z-]*)?)\.json$/i);
-                if (langMatch && langMatch[1] !== 'en') {
-                  var enUrl = url.replace(/locale\/[a-z]([a-z-]*)?\.json$/i, 'locale/en.json');
-                  return Promise.all([
-                    _origWinFetch.call(win, enUrl, options).then(function(r) { return r.json(); }),
-                    _origWinFetch.call(win, url, options).then(function(r) { return r.json(); })
-                  ]).then(function(results) {
-                    var merged = {};
-                    var enKeys = Object.keys(results[0]);
-                    var langKeys = Object.keys(results[1]);
-                    for (var i = 0; i < enKeys.length; i++) merged[enKeys[i]] = results[0][enKeys[i]];
-                    for (var i = 0; i < langKeys.length; i++) merged[langKeys[i]] = results[1][langKeys[i]];
-                    return new Response(JSON.stringify(merged), {
-                      status: 200,
-                      headers: { 'Content-Type': 'application/json' }
-                    });
-                  });
-                }
-              }
-              return _origWinFetch.call(win, url, options);
-            };
-          }
+          _installEditorLocaleFallback(win);
 
           // Re-expose the "Download As" File-menu entry, the only visible way to
           // pick an output format when saving: the native dialog shows no format
@@ -1315,6 +1334,10 @@
       window.AscDesktopEditor.LocalFileOpen();
     });
 
+    var compilerButton=document.querySelector('[data-html-workbench]');
+    if(compilerButton)compilerButton.addEventListener('click',function(){window.location.href='compiler/workbench.html';});
+    var automationButton=document.querySelector('[data-automation]');
+    if(automationButton)automationButton.addEventListener('click',function(){window.location.href='compiler/workbench.html?help=1';});
     document.querySelector('.btn[data-new-markdown]').addEventListener('click', function() {
       window._eoNewMarkdown();
     });
@@ -1333,6 +1356,10 @@
     // side records the recent files entry. `file` is { token, name } from the backend.
     // Returns false when the open failed and the caller may still explain why.
     async function _openPath(file, silent) {
+      if (/\.html?$/i.test(file.name)) {
+        await window._eoOpenGranted(file);
+        return true;
+      }
       // Markdown has its own page (bridge.js, _eoOpenMarkdown).
       if (window._eoIsMarkdownPath(file.name)) {
         window._eoOpenMarkdown(file);
@@ -1468,6 +1495,7 @@
 
         var date = document.createElement('span');
         date.className = 'recover-date';
+        date.dataset.modifiedMs = candidate.modifiedMs;
         date.textContent = _formatRecoverDate(candidate.modifiedMs);
         row.appendChild(date);
 
@@ -1634,19 +1662,24 @@
       document.querySelectorAll('[data-i18n-label]').forEach(function(el) {
         el.setAttribute('aria-label', _t(el.dataset.i18nLabel));
       });
+      document.querySelectorAll('.recover-date').forEach(function(el) {
+        el.textContent = _formatRecoverDate(Number(el.dataset.modifiedMs));
+      });
     }
 
     (function initLangSelector() {
       var select = document.getElementById('lang-select');
-      var langs = window._SUPPORTED_LANGS || [];
+      var language = window.EoUiLanguage;
+      var langs = language.supported;
 
       for (var i = 0; i < langs.length; i++) {
         var opt = document.createElement('option');
         opt.value = langs[i].code;
         opt.textContent = langs[i].nativeName;
-        if (langs[i].code === window._eoCurrentLang) opt.selected = true;
         select.appendChild(opt);
       }
+
+      select.value = language.preference();
 
       window._eoInitStartSettings({
         onLanguageChange: function() {
