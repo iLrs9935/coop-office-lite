@@ -1,8 +1,29 @@
-# COLite
+<p align="center">
+  <img src="assets/readme/colite-hero.png" alt="COLite — 本地文档、画布编辑与自动化共用一个核心" width="100%">
+</p>
 
-**Lightweight · Local-first · Automation-ready · AI-native**
+<h1 align="center">COLite</h1>
 
-*A lightweight, local-first office suite for humans, automation, and AI agents.*
+<p align="center"><strong>为人类、自动化程序和 AI Agent 准备的本地办公套件</strong></p>
+<p align="center">Lightweight · Local-first · Automation-ready · AI-native</p>
+
+<p align="center">
+  <a href="https://github.com/iLrs9935/cn-office-lite"><img src="https://img.shields.io/badge/version-0.20.0--alpha-164b3d?style=flat-square" alt="Version 0.20.0-alpha"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-527765?style=flat-square" alt="AGPL-3.0"></a>
+  <img src="https://img.shields.io/badge/built_with-Tauri-527765?style=flat-square" alt="Built with Tauri">
+  <a href="CANVAS-VALIDATION.md"><img src="https://img.shields.io/badge/validated-macOS_Apple_Silicon-527765?style=flat-square" alt="Validated on macOS Apple Silicon"></a>
+</p>
+
+<p align="center">
+  <a href="#canvas">PDF 画布</a> ·
+  <a href="#compiler">HTML 编译</a> ·
+  <a href="#cli">CLI</a> ·
+  <a href="#mcp">MCP 接入</a> ·
+  <a href="#validation">验证与限制</a> ·
+  <a href="#development">参与开发</a>
+</p>
+
+---
 
 COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑，脚本通过 CLI 调用，AI Agent 通过 MCP 接入。基于 Tauri、Euro-Office 编辑器和 x2t，沿用同一套本地文档引擎，不绑定模型供应商，不内置云端 AI 服务。
 
@@ -10,7 +31,32 @@ COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑�
 
 > 当前版本 **0.20.0-alpha**。本机已验证 macOS Apple Silicon。Windows、Linux 和 Intel Mac 的当前 COLite 功能尚未完成发行验收。macOS 本地产物采用 ad hoc 签名，**未进行 Developer ID 签名或 Apple 公证**。仓库源码更新不代表已有各平台正式安装包。
 
-## 已实现的能力
+## 一个核心，三种使用方式
+
+<table>
+<tr>
+<th width="33%">给人类 · GUI</th>
+<th width="33%">给自动化 · CLI</th>
+<th width="33%">给 AI Agent · MCP</th>
+</tr>
+<tr>
+<td>直接编辑 Office 与 PDF，或在 HTML 工作台粘贴源码、预览并导出。</td>
+<td>用子命令和 JSON 串联转换、渲染、检查与批量任务。</td>
+<td>用结构化工具查询规范、编译文档，再读取与渲染验收。</td>
+</tr>
+</table>
+
+### 先看一个例子
+
+```sh
+# 同一份 HTML，交付 PDF、Word 和 Markdown
+colite compile report.html --to pdf,docx,md --output-dir ./delivery
+
+# Agent 通过标准 stdio 接入
+colite mcp serve --stdio
+```
+
+### 当前能力
 
 | 入口 / 模块 | 当前可用能力 |
 | --- | --- |
@@ -23,7 +69,16 @@ COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑�
 
 Office 正文编辑继续使用现有编辑器。OCR、文档差异比较、原生图表编译及无界面 PDF 对象写操作不属于当前已实现功能。
 
-## PDF 画布编辑
+<a id="canvas"></a>
+
+## PDF Canvas · 像操作画布一样编辑页面
+
+<p align="center">
+  <img src="assets/readme/pdf-canvas.png" alt="真实生产 SDK 验收截图：选中并旋转 PDF 中的图片对象" width="900">
+</p>
+
+<p align="center"><sub>生产 PDF SDK 验收截图 · 原有图片的选择、控制点与旋转</sub></p>
+
 
 打开 PDF，点击底部浮动工具栏的 **画布 / Canvas**。编辑原有页面时，先点击 **编辑页面对象 / Edit page objects**，由现有引擎识别为可编辑对象。
 
@@ -37,7 +92,16 @@ Office 正文编辑继续使用现有编辑器。OCR、文档差异比较、原�
 
 详见 [画布使用与架构](CANVAS.md) · [实际验收结果与限制](CANVAS-VALIDATION.md)。
 
-## HTML：一次创作，多格式交付
+<a id="compiler"></a>
+
+## HTML Compiler · 一次创作，多格式交付
+
+<p align="center">
+  <img src="assets/readme/html-workbench.png" alt="真实工作台验收截图：HTML 源码、预览及五种格式导出结果" width="100%">
+</p>
+
+<p align="center"><sub>系统 WebKit 工作台验收截图 · HTML → PDF / DOCX / PPTX / XLSX / Markdown</sub></p>
+
 
 从首页进入 **HTML 工作台**，粘贴 HTML 或打开本地文件，选择资源文件夹、导出格式和输出文件夹，即可本地编译。包含基础高亮、实时预览、保存/另存为、六个模板、警告报告及生成文件入口。
 
@@ -55,7 +119,9 @@ Office 正文编辑继续使用现有编辑器。OCR、文档差异比较、原�
 
 默认不执行脚本、不访问远程资源。本地图片、字体及 CSS 必须位于授权基础目录内；绝对资源 URL、越界路径及符号链接逃逸被拒绝。超链接可保留为文档链接。浏览器预览不代表所有 Office 输出像素一致，应检查警告并渲染验收。HTML 另存为不会自动复制其相对资源。
 
-## CLI 快速开始
+<a id="cli"></a>
+
+## CLI · 从一条命令开始
 
 已安装 macOS 应用的可执行文件为 `/Applications/COLite.app/Contents/MacOS/colite`。在工作台的 **CLI & MCP** 中查看实际路径、环境诊断，并安装 `~/.local/bin/colite` 启动器；确保该目录在 PATH 中。
 
@@ -79,6 +145,9 @@ printf '<h1>本地报告</h1><p>COLite</p>' | colite compile - --to docx,md --ou
 ```
 
 CLI/MCP 无需启动主 GUI，不弹审批或交互确认。默认保留原文件及已有输出，明确传入 `--overwrite` 才覆盖。JSON 返回格式、路径、大小、逐目标结果、警告和缺失字体；大型文件返回路径和摘要。分页参数为从 1 开始的页码。
+
+<details>
+<summary><strong>退出码、对象标识与 AEGIS 批处理示例</strong></summary>
 
 | 退出码 | 含义 |
 | --- | --- |
@@ -110,7 +179,11 @@ CLI/MCP 无需启动主 GUI，不弹审批或交互确认。默认保留原文�
 
 多份请求放入 JSON 数组，以 `colite batch --input jobs.json` 顺序执行；也支持 `--input -` 从标准输入读取。遇到退出码 7，应处理各目标状态，不丢弃成功产物。
 
-## MCP 接入
+</details>
+
+<a id="mcp"></a>
+
+## MCP · 接入你的 Agent
 
 使用工作台 **CLI & MCP → 复制 MCP 配置** 获取实际安装路径。通用客户端的 macOS 示例：
 
@@ -138,13 +211,21 @@ Codex 等支持 stdio MCP 的客户端使用同一可执行文件与参数。升
 
 MCP 路径使用绝对路径。`document_compile` 接收 `path` 或内联 `html`、`targets`、`output` 或 `output_dir`、`base_dir`、`page` 和 `overwrite`。推荐闭环：查询规范 → 生成 HTML → 编译 → 检查警告 → `document_render` 视觉检查 → 修改后重新编译。
 
+<a id="validation"></a>
+
 ## 验证与已知限制
 
 0.20.0-alpha 的已留存验收记录：Rust **1199 通过 / 4 忽略**、生产 PDF SDK 画布交互 **18 项**、PDF 保存 **7 项**、对象枚举 CLI/MCP **6 项**、原有 MVP **73 项**、HTML 编译 **99 项**、工作台组件 **22 项**。实际 macOS 应用已操作原有图片、输入位置、拖动、撤销重做、保存并重开；DMG 已挂载并使用包内运行时执行诊断。
 
 详见 [画布验收记录](CANVAS-VALIDATION.md) 和 [编译器验收记录](audits/2026-11-30-html-compiler/REPORT.md)。这些记录描述对应日期和样本，不构成任意 PDF 的无损保证。Microsoft Office/WPS 未在本机验证；Windows/Linux 尚缺 HTML PDF/PPTX 原生布局适配器。未进行帧率基准或全部页面旋转的人工交互验收。
 
+<a id="development"></a>
+
 ## 架构与开发
+
+<details>
+<summary><strong>共享核心、源码构建与验证命令</strong></summary>
+
 
 ```text
 GUI / CLI / MCP
@@ -180,11 +261,13 @@ python3 scripts/test-workbench-gui.py --binary /Applications/COLite.app/Contents
 
 画布生产 SDK 与保存测试的流程见 [CANVAS.md](CANVAS.md)。测试输出目录须为新目录。构建产物、本机缓存和完整运行日志不作为源代码提交。
 
+</details>
+
 ## Credits and attribution
 
 Euro-Office Lite is a lightweight desktop shell around the document editors of the [Euro-Office](https://github.com/Euro-Office) project, an independent community fork of the editors originally developed by ONLYOFFICE (Ascensio System SIA). The editing engine ([sdkjs](https://github.com/Euro-Office/sdkjs)) and UI ([web-apps](https://github.com/Euro-Office/web-apps)) are included as submodules under AGPL-3.0, with a few small patches applied at build time (see `patches/`). The x2t document converter binaries are currently taken unmodified from [ONLYOFFICE Desktop Editors](https://github.com/ONLYOFFICE/DesktopEditors) releases, and the scripts x2t uses for PDF export are built from [ONLYOFFICE/sdkjs](https://github.com/ONLYOFFICE/sdkjs) at the tag that matches the converter; their corresponding source is available at [ONLYOFFICE/core](https://github.com/ONLYOFFICE/core) and ONLYOFFICE/sdkjs under the matching version tags (AGPL-3.0). On Windows, the converter also ships with the Microsoft Visual C++ runtime files it needs (msvcp140.dll, vcruntime140.dll and vcruntime140_1.dll), redistributed under the Microsoft Visual Studio license terms. All credit for the editing engine belongs to their respective developers.
 
-What this project adds on top: the Tauri v2 native shell and desktop bridge, macOS support with signed and notarized builds, packaging for Windows (NSIS), Linux (.deb and Flatpak with a self-hosted repo), fully offline operation with no cloud, no accounts and no telemetry, and native file operations, printing and PDF export.
+The upstream project provides the Tauri v2 desktop shell, native file operations, printing, PDF export and platform packaging. This COLite fork adds local CLI/MCP services, the HTML compiler/workbench, PDF Canvas and interface adaptations. Upstream release-signing claims do not apply to COLite’s locally signed alpha packages.
 
 - Supplemental editor interface translations in `src/editor-locale-overrides.json`
   include translations by Ascensio System SIA and contributors from
@@ -198,3 +281,5 @@ What this project adds on top: the Tauri v2 native shell and desktop bridge, mac
 ## License
 
 [AGPL-3.0](LICENSE)
+
+<sub>首页横幅为 AI 生成的品牌概念插画；功能截图来自实际验收。素材来源与生成提示词见 <a href="assets/readme/README.md">README visuals</a>。</sub>
