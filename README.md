@@ -30,9 +30,7 @@
 
 COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑，脚本通过 CLI 调用，AI Agent 通过 MCP 接入。基于 Tauri、Euro-Office 编辑器和 x2t，沿用同一套本地文档引擎，不绑定模型供应商，不内置云端 AI 服务。
 
-中文适配是起点；可供人和自动化系统共同使用的文档能力是持续维护的方向。
-
-> 当前版本 **0.20.0-alpha**。本机已验证 macOS Apple Silicon。Windows、Linux 和 Intel Mac 的当前 COLite 功能尚未完成发行验收。macOS 本地产物采用 ad hoc 签名，**未进行 Developer ID 签名或 Apple 公证**。仓库源码更新不代表已有各平台正式安装包。
+> 人机协作的未来方向下，如何更高效的省tokens才是核心 ————《鲁迅全集·算力经济学篇》，价敏电阻 x 鲁迅，2026
 
 ## 2026-12-01 更新
 
