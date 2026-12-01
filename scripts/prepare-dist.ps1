@@ -105,8 +105,10 @@ Copy-SingleFile "$src\editor-locale-overrides.json" "$dist\editor-locale-overrid
 Copy-SingleFile "$src\ui-language.js" "$dist\ui-language.js" "ui-language.js"
 Copy-SingleFile "$src\bridge.js"   "$dist\bridge.js"   "bridge.js"
 Copy-SingleFile "$src\button-hint-patch.js" "$dist\button-hint-patch.js" "button-hint-patch.js"
+Copy-SingleFile "$src\font-manager.js" "$dist\font-manager.js" "font-manager.js"
 Copy-SingleFile "$src\font-patches.js"      "$dist\font-patches.js"      "font-patches.js"
 Copy-SingleFile "$src\editor-patches.js"    "$dist\editor-patches.js"    "editor-patches.js"
+Copy-Tree "$src\brand" "$dist\brand" "src/brand"
 Copy-Tree "$src\pdf-canvas" "$dist\pdf-canvas" @() "src/pdf-canvas"
 
 # --- Markdown page and its libraries ---

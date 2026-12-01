@@ -114,6 +114,7 @@ function buildStartScreen() {
   new FakeElement(doc, 'label', '', langSection);
   const select = new FakeElement(doc, 'select', 'lang-select', langSection);
   const spellSection = new FakeElement(doc, 'div', '', panel);
+  const spellSelect = new FakeElement(doc, 'select', 'spell-language-select', spellSection);
   const addLanguage = new FakeElement(doc, 'button', 'add-language', spellSection);
   const recentSection = new FakeElement(doc, 'div', '', panel);
   const remember = new FakeElement(doc, 'input', 'recent-remember', recentSection);
@@ -148,7 +149,7 @@ function buildStartScreen() {
   const opening = new FakeElement(doc, 'div', 'opening', doc.body);
   new FakeElement(doc, 'p', 'opening-text', opening);
   return {
-    doc, toggle, panel, select, addLanguage, remember, folders, newDocument, heading,
+    doc, toggle, panel, select, spellSelect, addLanguage, remember, folders, newDocument, heading,
     dmabufSection, dmabufSelect, dmabufEnv, titleBar,
   };
 }
@@ -263,6 +264,19 @@ async function setup({ recentFails = false, stored = NO_FOLDERS, picked = null, 
   check(results, '... and runs the start screen update', env.callbacks.language === 1);
   check(results, '... and the new labels follow it', env.bridge.run("_t('settings')") === 'Paramètres');
   check(results, 'changing the language keeps the panel open', !env.panel.hidden);
+}
+
+{
+  const env = await setup();
+  click(env.doc, env.toggle);
+  env.spellSelect.value = 'en_US';
+  dispatch(env.doc, env.spellSelect, 'change');
+  check(results, 'the spellcheck dropdown stores the selected local dictionary',
+    env.bridge.sandbox.localStorage.getItem('eo-spell-language-v1') === 'en_US');
+  env.spellSelect.value = 'none';
+  dispatch(env.doc, env.spellSelect, 'change');
+  check(results, 'the spellcheck dropdown can turn checking off without closing settings',
+    env.bridge.sandbox.localStorage.getItem('eo-spell-language-v1') === 'none' && !env.panel.hidden);
 }
 
 {
@@ -639,7 +653,7 @@ function failingStorage(bridge, method) {
   const bridge = await loadBridge();
   const missing = bridge.run(`
     ['en', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'uk', 'zh', 'ja'].reduce(function(out, lang) {
-      ['settings', 'interfaceLanguage', 'spellCheck', 'addLanguage', 'recentFiles', 'rememberRecent',
+      ['settings', 'interfaceLanguage', 'spellCheck', 'spellNone', 'addLanguage', 'recentFiles', 'rememberRecent',
        'dmabufSetting', 'dmabufAuto', 'dmabufOn', 'dmabufOff', 'dmabufRestart', 'dmabufEnvSet',
        'titleBarSetting', 'titleBarApp', 'titleBarSystem', 'titleBarNone', 'titleBarRestart',
        'titleBarGnome', 'titleBarOverride',
@@ -678,7 +692,7 @@ function failingStorage(bridge, method) {
   const folderIds = ['documents', 'templates'].flatMap(
     (kind) => ['path', 'choose', 'reset'].map((part) => `${kind}-folder-${part}`));
   const titleBarIds = ['title-bar-select', 'title-bar-gnome', 'title-bar-override'];
-  for (const id of ['lang-select', 'add-language', 'recent-remember', 'dmabuf-select', 'dmabuf-env',
+  for (const id of ['lang-select', 'spell-language-select', 'add-language', 'recent-remember', 'dmabuf-select', 'dmabuf-env',
     ...titleBarIds, ...folderIds]) {
     check(results, `#${id} is inside the panel and nowhere else`,
       count(inside, `id="${id}"`) === 1 && count(outside, `id="${id}"`) === 0);

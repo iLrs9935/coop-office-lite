@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ChatGPT · 让想法，成为下一步</title>
+<style>
+@page { size: A4 portrait; margin: 0; }
+* { box-sizing: border-box; }
+html,body { margin:0; padding:0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif; color:#142a25; background:#e5eae5; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+.page { width:210mm; height:296.5mm; position:relative; overflow:hidden; background:#f7f9f2; margin:auto; }
+.wash { position:absolute; left:0; top:0; width:100%; height:108mm; background:linear-gradient(125deg,#eff8df 0%,#f7f9f2 55%,#dbf5e7 100%); }
+.header { position:absolute; left:14mm; top:12mm; width:182mm; height:13mm; display:flex; justify-content:space-between; align-items:flex-start; border-bottom:1px solid #b9ccc0; }
+.brand { font-size:26px; font-weight:650; letter-spacing:-1.1px; line-height:1; }
+.edition { font-size:10px; letter-spacing:1.8px; padding-top:3px; text-align:right; line-height:1.5; }
+.eyebrow { position:absolute; left:14mm; top:32mm; margin:0; font-size:11px; font-weight:650; letter-spacing:2px; color:#3b6958; }
+h1 { position:absolute; left:13mm; top:41mm; margin:0; font-size:66px; line-height:1.18; font-weight:650; letter-spacing:-3.6px; }
+h1 span { color:#127658; }
+.intro { position:absolute; top:87mm; left:14mm; margin:0; font-size:14px; line-height:1.85; color:#425d53; }
+.orb { position:absolute; top:43mm; right:13mm; width:54mm; height:41mm; }
+.orb i { display:block; position:absolute; left:7mm; top:0; width:39mm; height:39mm; border:1.4px solid #31966d; border-radius:50%; background:transparent; }
+.orb i:nth-child(2) { transform:rotate(60deg) scaleX(.48); }
+.orb i:nth-child(3) { transform:rotate(-60deg) scaleX(.48); }
+.orb i:nth-child(4) { transform:scaleX(.48); }
+.orb .dot { position:absolute; top:3mm; right:11mm; width:4mm; height:4mm; border-radius:50%; background:#b7e564; border:1px solid #589775; }
+.orb .caption { position:absolute; top:44mm; width:100%; text-align:center; color:#567c69; font-size:9px; letter-spacing:2px; }
+.demo { position:absolute; left:14mm; top:110mm; width:182mm; height:67mm; display:flex; border-radius:5mm; overflow:hidden; background:#e5eee6; border:1px solid #d4e1d7; }
+.demo-label { width:58mm; flex-shrink:0; padding:7mm 6mm; color:#f5faed; background:#163d31; position:relative; }
+.demo-label .tiny { font-size:9px; letter-spacing:2px; color:#c0d6b7; }
+.demo-label h2 { margin:7mm 0 0; font-size:26px; font-weight:550; line-height:1.4; letter-spacing:-.7px; }
+.demo-label .bottom { position:absolute; bottom:7mm; font-size:10px; color:#cae6ae; }
+.conversation { padding:5mm 6mm; flex:1; }
+.prompt { font-size:12px; padding:3mm 4mm; margin-left:10mm; border-radius:4mm 4mm 1mm 4mm; background:#d0e4cc; line-height:1.6; }
+.answer { margin-top:4mm; background:#fffef9; padding:4mm; border-radius:1mm 4mm 4mm 4mm; }
+.answer .name { font-size:10px; font-weight:700; color:#24684a; margin-bottom:2mm; }
+.answer p { font-size:11px; line-height:1.8; margin:0; }
+.answer .chips { display:flex; gap:2mm; margin-top:3mm; }
+.chips span { font-size:9px; padding:1mm 2mm; border:1px solid #d0ddcf; border-radius:10mm; }
+.section-title { position:absolute; left:14mm; top:185mm; display:flex; align-items:baseline; justify-content:space-between; width:182mm; }
+.section-title h2 { font-size:21px; font-weight:600; margin:0; letter-spacing:-.5px; }
+.section-title span { font-size:9px; color:#687d71; letter-spacing:1.4px; }
+.features { position:absolute; left:14mm; top:198mm; width:182mm; height:53mm; display:grid; grid-template-columns:1fr 1fr; column-gap:7mm; row-gap:4mm; }
+.feature { padding:3mm 0 1mm 9mm; position:relative; border-top:1px solid #cad8cc; }
+.feature .num { position:absolute; top:3mm; left:0; color:#3c805d; font-size:11px; font-weight:650; }
+.feature h3 { font-size:15px; font-weight:600; margin:0 0 1.5mm; }
+.feature p { color:#53675d; font-size:11px; line-height:1.7; margin:0; }
+.cta { position:absolute; top:260mm; left:14mm; width:182mm; height:22mm; padding:4.5mm 5mm; border-radius:3mm; background:#d5efad; display:flex; justify-content:space-between; align-items:center; }
+.cta h2 { font-size:20px; letter-spacing:-.7px; margin:0 0 1mm; font-weight:600; }
+.cta p { font-size:10px; margin:0; color:#3b6047; }
+.cta a { text-decoration:none; color:#f7faef; font-size:14px; background:#183e30; padding:3mm 5mm; border-radius:20mm; }
+.footer { position:absolute; top:287mm; left:14mm; width:182mm; display:flex; justify-content:space-between; font-size:7px; color:#6e8072; line-height:1.6; }
+.footer a { color:inherit; text-decoration:none; }
+@media screen { .page { margin:24px auto; box-shadow:0 8px 60px #142a2520; } }
+@media print { html,body { width:210mm; background:#f7f9f2; } .page { margin:0; box-shadow:none; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <div class="wash"></div>
+  <header class="header"><div class="brand">ChatGPT</div><div class="edition">思考 · 创作 · 探索<br>YOUR EVERYDAY AI</div></header>
+  <p class="eyebrow">好想法，从一次对话开始</p>
+  <h1>让想法，<br><span>成为下一步。</span></h1>
+  <div class="orb" aria-hidden="true"><i></i><i></i><i></i><i></i><div class="dot"></div><div class="caption">THINK BEYOND</div></div>
+  <p class="intro">写下一个问题，带来一份草稿，或分享一个还没成形的念头。<br>和 ChatGPT 一起，把思路理清，把创意展开，把工作向前推进。</p>
+  <section class="demo">
+    <div class="demo-label"><div class="tiny">START A CONVERSATION</div><h2>一句话，<br>打开新思路。</h2><div class="bottom">从你的目标出发 ↗</div></div>
+    <div class="conversation">
+      <div class="prompt">我想办一场读书分享会，帮我从零梳理思路。</div>
+      <div class="answer"><div class="name">ChatGPT · 对话示例</div><p>可以先确定主题、参与者和时长，再设计分享流程。<br>告诉我你想聊的书，以及预计有多少人参加，<br>我们就可以一起写出第一版活动方案。</p><div class="chips"><span>构思主题</span><span>梳理流程</span><span>起草文案</span></div></div>
+    </div>
+  </section>
+  <div class="section-title"><h2>把它用在你关心的事上。</h2><span>ONE CHAT. MORE POSSIBILITIES.</span></div>
+  <section class="features">
+    <article class="feature"><span class="num">01</span><h3>写作与表达</h3><p>从邮件、提纲到故事，起草内容、调整语气，<br>让零散想法变成清晰文字。</p></article>
+    <article class="feature"><span class="num">02</span><h3>学习与理解</h3><p>拆解复杂概念，举例说明，练习与追问，<br>按自己的节奏探索新知识。</p></article>
+    <article class="feature"><span class="num">03</span><h3>创意与图像</h3><p>碰撞灵感，探索视觉方向，生成图像，<br>让脑海里的画面逐渐成形。</p></article>
+    <article class="feature"><span class="num">04</span><h3>代码与问题求解</h3><p>理解代码，排查错误，探索实现思路，<br>把问题拆成可以行动的步骤。</p></article>
+  </section>
+  <section class="cta"><div><h2>你的下一步，从这里开始。</h2><p>打开 ChatGPT，说说你想完成什么。</p></div><a href="https://chatgpt.com/">chatgpt.com ↗</a></section>
+  <footer class="footer"><span>创意宣传设计示例 · 非官方物料</span><span>功能依方案及地区而异 · <a href="https://chatgpt.com/overview/">产品信息：ChatGPT 官网</a> · 2026.12</span></footer>
+</main>
+</body>
+</html>

@@ -1,10 +1,10 @@
 #[path = "../../../tools/corpus/src/allfonts.rs"]
 #[allow(dead_code)]
-mod allfonts;
+pub(crate) mod allfonts;
 pub mod compiler;
 mod operations;
 mod output;
-mod package;
+pub(crate) mod package;
 mod pdf;
 pub mod protocol;
 

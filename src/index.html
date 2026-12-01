@@ -5,6 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=IE8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no">
   <title>COLite</title>
+  <link rel="icon" type="image/png" href="brand/colite-logo.png">
   <script>
     // Set before the first paint so a light theme never flashes dark.
     try {
@@ -88,6 +89,7 @@
       display: flex; flex-direction: column; align-items: center; gap: 3rem;
     }
 
+    .brand-mark { width: 80px; height: 80px; object-fit: contain; border-radius: 18px; }
     .brand { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
     h1 { font-size: 52px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
     .wordmark-lite {
@@ -98,7 +100,16 @@
     .brand-rule { width: 240px; height: 1px; background: linear-gradient(90deg, transparent, var(--line-hi), transparent); }
 
     .create { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 1.25rem; }
-    .actions { width: 100%; display: grid; grid-template-columns: repeat(auto-fit, minmax(128px, 1fr)); gap: 12px; }
+    .action-carousel { width: 100%; display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px; align-items: center; gap: 10px; }
+    .actions { display: flex; flex-wrap: nowrap; gap: 12px; min-width: 0; overflow-x: auto; padding: 4px 0; scroll-snap-type: x mandatory; scrollbar-width: none; }
+    .actions::-webkit-scrollbar { display: none; }
+    .actions > .btn { flex: 0 0 max(128px, calc((100% - 48px) / 5)); scroll-snap-align: start; }
+    .action-arrow { width: 28px; height: 40px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: var(--tile); color: var(--fg); cursor: pointer; }
+    .action-arrow svg { width: 18px; height: 18px; }
+    .action-arrow:hover:not(:disabled) { background: var(--tile-hi); border-color: var(--line-hi); }
+    .action-arrow:disabled { opacity: 0.25; cursor: default; }
+    .action-arrow:focus-visible, .actions > .btn:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+    @media (prefers-reduced-motion: reduce) { .actions > .btn, .actions > .btn .icon { transition: none; } }
     .btn {
       height: 132px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
       border-radius: 18px; border: 1px solid var(--line); background: var(--tile); color: var(--fg);
@@ -343,7 +354,10 @@
           </select>
         </div>
         <div class="settings-section">
-          <span class="settings-label" data-i18n="spellCheck">Spell check</span>
+          <label class="settings-label" for="spell-language-select" data-i18n="spellCheck">Spell check</label>
+          <select id="spell-language-select">
+            <option value="none" data-i18n="spellNone">None</option>
+          </select>
           <button type="button" class="recent-clear" id="add-language"
                   data-i18n="addLanguage">Add spell check language…</button>
         </div>
@@ -399,13 +413,18 @@
     </div>
     <div class="start-inner">
       <div class="brand">
+        <img class="brand-mark" src="brand/colite-logo.png" alt="" width="80" height="80">
         <h1 aria-label="COLite">CO<span class="wordmark-lite">Lite</span></h1>
         <p class="version">v0.20.0-alpha</p>
         <div class="brand-rule" aria-hidden="true"></div>
       </div>
 
       <div class="create">
-        <div class="actions">
+        <div class="action-carousel">
+          <button type="button" class="action-arrow" id="actions-prev" aria-controls="start-actions" data-i18n-label="previousTools" aria-label="Previous tools" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+          </button>
+        <div class="actions" id="start-actions">
           <button class="btn" data-type="word">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 5h12M6 9.5h12M6 14h12M6 18.5h7"/></svg>
             <span data-i18n="document">Document</span>
@@ -429,6 +448,10 @@
           <button class="btn" data-edit-pdf="true">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4"/><path d="M18 11v10H6V7"/><path d="M9 14h6M9 17.5h3.5"/></svg>
             <span data-i18n="editPdf">Edit PDF</span>
+          </button>
+        </div>
+          <button type="button" class="action-arrow" id="actions-next" aria-controls="start-actions" data-i18n-label="nextTools" aria-label="Next tools">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
           </button>
         </div>
         <div class="open-row">
@@ -477,6 +500,7 @@
   <script src="button-hint-patch.js"></script>
   <script src="web-apps/apps/api/documents/api.js"></script>
   <script src="font-patches.js"></script>
+  <script src="font-manager.js"></script>
   <script src="pdf-canvas/geometry.js"></script>
   <script src="pdf-canvas/service.js"></script>
   <script src="pdf-canvas/ui.js"></script>

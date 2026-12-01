@@ -26,6 +26,8 @@ const APP_COMMANDS: &[&str] = &[
     "print_to_printer",
     "convert_for_insert",
     "get_system_fonts",
+    "document_font_report",
+    "replace_document_fonts",
     "fonts_status",
     "set_window_title",
     "set_document_modified",
@@ -84,6 +86,7 @@ fn main() {
     // dependency check.
     for file in [
         "index.html",
+        "brand/colite-logo.png",
         "compiler/workbench.html",
         "compiler/workbench.js",
         "compiler/workbench.css",
@@ -93,6 +96,7 @@ fn main() {
         "bridge.js",
         "button-hint-patch.js",
         "font-patches.js",
+        "font-manager.js",
         "editor-patches.js",
         "pdf-canvas/geometry.js",
         "pdf-canvas/service.js",

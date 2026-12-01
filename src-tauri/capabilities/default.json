@@ -33,6 +33,8 @@
     "allow-print-to-printer",
     "allow-convert-for-insert",
     "allow-get-system-fonts",
+    "allow-document-font-report",
+    "allow-replace-document-fonts",
     "allow-fonts-status",
     "allow-set-window-title",
     "allow-set-document-modified",

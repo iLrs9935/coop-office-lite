@@ -101,8 +101,10 @@ copy_single_file "$SRC/editor-locale-overrides.json" "$DIST/editor-locale-overri
 copy_single_file "$SRC/ui-language.js" "$DIST/ui-language.js" "ui-language.js"
 copy_single_file "$SRC/bridge.js"  "$DIST/bridge.js"  "bridge.js"
 copy_single_file "$SRC/button-hint-patch.js" "$DIST/button-hint-patch.js" "button-hint-patch.js"
+copy_single_file "$SRC/font-manager.js" "$DIST/font-manager.js" "font-manager.js"
 copy_single_file "$SRC/font-patches.js"      "$DIST/font-patches.js"      "font-patches.js"
 copy_single_file "$SRC/editor-patches.js"    "$DIST/editor-patches.js"    "editor-patches.js"
+copy_tree "$SRC/brand" "$DIST/brand" "src/brand"
 copy_tree "$SRC/pdf-canvas" "$DIST/pdf-canvas" "src/pdf-canvas"
 
 # --- Markdown page and its libraries ---

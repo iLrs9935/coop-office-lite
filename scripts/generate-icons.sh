@@ -1,73 +1,33 @@
 #!/usr/bin/env bash
-# Generates macOS .icns and PNG icons from the existing icon.ico.
-# Requires: Python 3 with Pillow (already available in CI for prepare-fonts).
+# Package the approved full-resolution PNG; never upscale from a Windows ICO.
 set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-ICONS_DIR="$SCRIPT_DIR/../src-tauri/icons"
-ICO_FILE="$ICONS_DIR/icon.ico"
-ICONSET_DIR="${TMPDIR:-/tmp}/euro-office-lite.iconset"
-
-echo "[icons] Generating macOS icons from $ICO_FILE"
-
-if [ ! -f "$ICO_FILE" ]; then
-    echo "[icons] ERROR: $ICO_FILE not found"
-    exit 1
+repo_dir=$(cd "$(dirname "$0")/.." && pwd -P)
+approved_png="$repo_dir/logo/approved/colite-logo.png"
+source_png="$repo_dir/logo/approved/colite-app-icon.png"
+if [ "$(uname -s)" = Darwin ]; then
+    xcrun swift "$repo_dir/scripts/package-app-icon.swift" "$approved_png" "$source_png"
 fi
-
-# Create iconset directory before Python writes to it
-mkdir -p "$ICONSET_DIR"
-
-# Extract largest PNG from .ico using Python/Pillow
-python3 -c "
-from PIL import Image
-import sys
-
-ico = Image.open('$ICO_FILE')
-# Get the largest frame
-sizes = []
-for i in range(getattr(ico, 'n_frames', 1)):
-    ico.seek(i)
-    sizes.append((ico.size[0] * ico.size[1], i, ico.size))
-
-sizes.sort(reverse=True)
-ico.seek(sizes[0][1])
-img = ico.copy().convert('RGBA')
-
-# Save as 1024x1024 PNG (source for iconutil)
-img = img.resize((1024, 1024), Image.LANCZOS)
-img.save('$ICONS_DIR/icon.png')
-print(f'[icons] Generated icon.png (1024x1024)')
-
-# Generate sizes needed for .iconset
-for size in [16, 32, 64, 128, 256, 512, 1024]:
-    resized = img.resize((size, size), Image.LANCZOS)
-    resized.save(f'$ICONSET_DIR/icon_{size}x{size}.png')
-    if size <= 512:
-        double = img.resize((size * 2, size * 2), Image.LANCZOS)
-        double.save(f'$ICONSET_DIR/icon_{size}x{size}@2x.png')
-
-# Also save standard Tauri icon sizes
-for size in [32, 128, 256]:
-    resized = img.resize((size, size), Image.LANCZOS)
-    resized.save(f'$ICONS_DIR/{size}x{size}.png')
-    if size == 128:
-        double = img.resize((256, 256), Image.LANCZOS)
-        double.save(f'$ICONS_DIR/128x128@2x.png')
-
-print('[icons] Generated all PNG sizes')
-"
-
-# Generate .icns using macOS iconutil
-if command -v iconutil &>/dev/null; then
-    iconutil -c icns "$ICONSET_DIR" -o "$ICONS_DIR/icon.icns"
-    echo "[icons] Generated icon.icns via iconutil"
-else
-    echo "[icons] WARNING: iconutil not available, skipping .icns generation"
-fi
-
-# Cleanup
-rm -rf "$ICONSET_DIR"
-
-echo "[icons] Done. Icons in $ICONS_DIR:"
-ls -la "$ICONS_DIR/"
+icon_dir="$repo_dir/src-tauri/icons"
+pack_dir="$repo_dir/logo/icon-pack/png"
+work_dir=$(mktemp -d)
+trap 'rm -rf "$work_dir"' EXIT
+cli="$repo_dir/node_modules/.bin/tauri"
+[ -f "$source_png" ] || { echo 'Approved logo PNG is missing' >&2; exit 1; }
+[ -x "$cli" ] || { echo 'Install the repository Node dependencies first' >&2; exit 1; }
+"$cli" icon "$source_png" --output "$work_dir/platform"
+mkdir -p "$icon_dir" "$pack_dir" "$repo_dir/src/brand"
+for asset in icon.png icon.ico icon.icns 32x32.png 128x128.png 128x128@2x.png; do
+    cp "$work_dir/platform/$asset" "$icon_dir/$asset"
+done
+cp "$icon_dir/128x128@2x.png" "$icon_dir/256x256.png"
+for size in 16 24 32 48 64 128 256 512 1024; do
+    "$cli" icon "$source_png" --output "$work_dir/size-$size" --png "$size"
+    cp "$work_dir/size-$size/${size}x${size}.png" "$pack_dir/icon-${size}x${size}.png"
+done
+cp "$pack_dir/icon-512x512.png" "$repo_dir/src/brand/colite-logo.png"
+# Retain the existing SVG entry point as an explicitly raster-backed wrapper.
+node - "$pack_dir/icon-1024x1024.png" "$repo_dir/logo/icon-pack/icon.svg" <<'JS'
+const fs=require('fs');
+fs.writeFileSync(process.argv[3], '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><!-- Raster-backed approved COLite logo; editable master: logo/approved/colite-logo.png --><image width="1024" height="1024" href="data:image/png;base64,'+fs.readFileSync(process.argv[2]).toString('base64')+'"/></svg>\n');
+JS
+printf 'Updated approved logo, desktop icons and PNG sizes.\n'

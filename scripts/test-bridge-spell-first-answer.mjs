@@ -41,6 +41,7 @@ const firstAnswers = (bridge) => bridge.logs
   .map((match) => Number(match[1]));
 
 const bridge = await loadBridge({
+  storage: { 'eo-spell-language-v1': 'es_ES' },
   invoke: { list_user_dictionaries: () => ({ valid: [], skipped: [] }) },
   fetch: async () => ({ ok: true, json: async () => ['en_US', 'es_ES'] }),
 });

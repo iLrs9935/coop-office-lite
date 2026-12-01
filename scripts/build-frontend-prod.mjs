@@ -415,6 +415,8 @@ await copyRequired(
   path.join(projectRoot, 'src', 'editor-patches.js'),
   path.join(outputRoot, 'editor-patches.js'),
 );
+await copyRequired(path.join(projectRoot, 'src', 'brand', 'colite-logo.png'), path.join(outputRoot, 'brand', 'colite-logo.png'));
+await copyRequired(path.join(projectRoot, 'src', 'font-manager.js'), path.join(outputRoot, 'font-manager.js'));
 await cp(path.join(projectRoot, 'src', 'markdown'), path.join(outputRoot, 'markdown'), {
   recursive: true,
 });

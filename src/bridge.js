@@ -1392,6 +1392,9 @@ var _UI_STRINGS = {
 };
 
 Object.keys(_UI_STRINGS).forEach(function(code) {
+  _UI_STRINGS[code].previousTools = ({zh:'向左查看更多入口','zh-tw':'向左查看更多入口',ja:'前のツール',ko:'이전 도구',es:'Herramientas anteriores',fr:'Outils précédents',de:'Vorherige Werkzeuge',it:'Strumenti precedenti',pt:'Ferramentas anteriores',ru:'Предыдущие инструменты',uk:'Попередні інструменти'})[code] || 'Previous tools';
+  _UI_STRINGS[code].nextTools = ({zh:'向右查看更多入口','zh-tw':'向右查看更多入口',ja:'次のツール',ko:'다음 도구',es:'Más herramientas',fr:'Outils suivants',de:'Weitere Werkzeuge',it:'Strumenti successivi',pt:'Próximas ferramentas',ru:'Следующие инструменты',uk:'Наступні інструменти'})[code] || 'Next tools';
+  _UI_STRINGS[code].spellNone = _UI_STRINGS[code].titleBarNone || 'None';
   _UI_STRINGS[code].htmlWorkbench = ({en:'HTML Workbench',es:'Taller HTML',fr:'Atelier HTML',de:'HTML-Werkstatt',it:'Laboratorio HTML',pt:'Oficina HTML',ru:'Мастерская HTML',uk:'Майстерня HTML',zh:'HTML 工作台','zh-tw':'HTML 工作台',ja:'HTML ワークベンチ',ko:'HTML 워크벤치'})[code] || 'HTML Workbench';
 });
 function _t(key) {
@@ -2451,15 +2454,71 @@ async function _eoAddLanguage() {
   // added after the first document needs a restart. The app does not restart
   // by itself: another window may hold unsaved changes.
   var running = SpellCheckBridge.reloadUserFolders();
+  await _eoRenderSpellLanguages();
   var added = running ? 'languageAddedRestart' : 'languageAdded';
   await dialog.message(_eoFill(added, { lang: lang }), { title: title, kind: 'info' });
   return lang;
 }
 window._eoAddLanguage = _eoAddLanguage;
 
+// Only dictionaries installed locally can be selected. No preference means
+// no checking: the UI language must not silently enable an English dictionary.
+var EO_SPELL_LANGUAGE_KEY = 'eo-spell-language-v1';
+var _eoSpellChoice = (function() {
+  try { return localStorage.getItem(EO_SPELL_LANGUAGE_KEY) || 'none'; }
+  catch (e) { return 'none'; }
+})();
+var _eoSpellOptionsVersion = 0;
+
+function _eoSpellLanguageLabel(folder) {
+  try {
+    var locale = window._eoCurrentLang || 'en';
+    var name = new Intl.DisplayNames([locale], { type: 'language' }).of(folder.replace(/_/g, '-'));
+    return name + ' · ' + folder;
+  } catch (e) { return folder; }
+}
+
+async function _eoRenderSpellLanguages() {
+  var select = document.getElementById('spell-language-select');
+  if (!select) return;
+  var version = ++_eoSpellOptionsVersion;
+  var folders = await SpellCheckBridge.availableFolders();
+  if (version !== _eoSpellOptionsVersion) return;
+  select.textContent = '';
+  var none = document.createElement('option');
+  none.value = 'none';
+  none.textContent = _t('spellNone');
+  select.appendChild(none);
+  folders.forEach(function(folder) {
+    var option = document.createElement('option');
+    option.value = folder;
+    option.textContent = _eoSpellLanguageLabel(folder);
+    select.appendChild(option);
+  });
+  // Missing/uninstalled dictionaries fail closed, never select an unrelated one.
+  if (_eoSpellChoice !== 'none' && folders.indexOf(_eoSpellChoice) === -1) {
+    _eoChooseSpellLanguage('none');
+  }
+  select.value = _eoSpellChoice;
+}
+
+function _eoChooseSpellLanguage(choice) {
+  _eoSpellChoice = choice || 'none';
+  try { localStorage.setItem(EO_SPELL_LANGUAGE_KEY, _eoSpellChoice); }
+  catch (e) { window._eoLog('[SPELL] preference not stored: ' + (e.message || e)); }
+  SpellCheckBridge.preferenceChanged();
+}
+
+window.addEventListener('storage', function(event) {
+  if (event.key !== EO_SPELL_LANGUAGE_KEY && event.key !== null) return;
+  _eoSpellChoice = event.newValue || 'none';
+  SpellCheckBridge.preferenceChanged();
+  _eoRenderSpellLanguages();
+});
+
 // ── Start screen settings panel ──
 // The gear in the top right corner opens a small panel with the interface
-// language, "Add spell check language…", the recent files switch and the
+// language, local spellcheck dictionary, the recent files switch and the
 // folders the file dialogs start in.
 
 function _eoSettingsParts() {
@@ -2634,6 +2693,48 @@ function _eoInitDefaultFolders() {
     .catch(function(e) { window._eoLog('[EO] Default folders unavailable: ' + (e.message || e)); });
 }
 
+// Keep the start tools on one row, with mouse, touch and keyboard navigation.
+function _eoInitActionCarousel() {
+  var track = document.getElementById('start-actions');
+  var previous = document.getElementById('actions-prev');
+  var next = document.getElementById('actions-next');
+  if (!track || !previous || !next) return;
+  function update() {
+    previous.disabled = track.scrollLeft <= 1;
+    next.disabled = track.scrollLeft >= track.scrollWidth - track.clientWidth - 1;
+  }
+  function move(direction) {
+    var card = track.querySelector('.btn');
+    var step = card ? card.getBoundingClientRect().width + 12 : track.clientWidth;
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({ left: direction * step, behavior: reduced ? 'auto' : 'smooth' });
+  }
+  previous.addEventListener('click', function() { move(-1); });
+  next.addEventListener('click', function() { move(1); });
+  track.addEventListener('scroll', update, { passive: true });
+  track.addEventListener('focusin', function(event) {
+    var card = event.target.closest('.btn');
+    if (card) card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  });
+  track.addEventListener('keydown', function(event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    var cards = Array.prototype.slice.call(track.querySelectorAll('.btn'));
+    var index = cards.indexOf(event.target);
+    if (index < 0) return;
+    var target;
+    if (event.key === 'ArrowRight') target = Math.min(index + 1, cards.length - 1);
+    else if (event.key === 'ArrowLeft') target = Math.max(index - 1, 0);
+    else if (event.key === 'Home') target = 0;
+    else if (event.key === 'End') target = cards.length - 1;
+    else return;
+    event.preventDefault();
+    cards[target].focus();
+  });
+  window.addEventListener('resize', update);
+  if (window.ResizeObserver) new window.ResizeObserver(update).observe(track);
+  update();
+}
+
 // options.onLanguageChange: runs after the UI language is stored.
 // options.onRecentChange: runs after the recent files switch is stored.
 function _eoInitStartSettings(options) {
@@ -2641,7 +2742,13 @@ function _eoInitStartSettings(options) {
   if (!parts) return;
   options = options || {};
   _eoInitThemeChoice();
+  _eoInitActionCarousel();
   _eoInitDefaultFolders();
+  _eoRenderSpellLanguages();
+  var spellSelect = document.getElementById('spell-language-select');
+  if (spellSelect) spellSelect.addEventListener('change', function() {
+    _eoChooseSpellLanguage(this.value);
+  });
 
   parts.toggle.addEventListener('click', _eoOnSettingsToggleClick);
   document.addEventListener('keydown', _eoOnSettingsKeydown);
@@ -2650,6 +2757,7 @@ function _eoInitStartSettings(options) {
   document.getElementById('lang-select').addEventListener('change', function() {
     window._eoSetLang(this.value);
     _eoRenderDefaultFolders();
+    _eoRenderSpellLanguages();
     if (options.onLanguageChange) options.onLanguageChange();
   });
 
@@ -3319,6 +3427,32 @@ var SpellCheckBridge = (function() {
     return _packed;
   }
 
+  function _selectedLanguages(editorWindow) {
+    var packed = _packedLanguages(editorWindow) || {};
+    var selected = {};
+    for (var lcid in packed) {
+      if (packed[lcid] === _eoSpellChoice) selected[lcid] = packed[lcid];
+    }
+    return selected;
+  }
+
+  async function availableFolders() {
+    var results = await Promise.all([_dictionariesReady(), _eoKnownLanguages()]);
+    var installed = (_manifest || []).concat(_userFolders || []);
+    return results[1].filter(function(folder) { return installed.indexOf(folder) !== -1; });
+  }
+
+  function preferenceChanged() {
+    if (!window.AscDesktopEditor._editorWindow) return;
+    _restart();
+    var ref = _getEditor();
+    if (!ref.editor || !ref.ew) return;
+    _emitInit(ref.editor, ref.ew);
+    if (typeof ref.editor.asc_restartCheckSpelling === 'function') {
+      ref.editor.asc_restartCheckSpelling();
+    }
+  }
+
   function _loadUserDict() {
     if (_userWords) return _userWords;
     _userWords = {};
@@ -3536,7 +3670,7 @@ var SpellCheckBridge = (function() {
 
   function _handleTask(data) {
     var ref = _getEditor();
-    var packed = _packedLanguages(ref.ew) || {};
+    var packed = _selectedLanguages(ref.ew);
     var split = _splitTask(data, packed, _loadUserDict());
     var task = {
       original: data,
@@ -3605,7 +3739,7 @@ var SpellCheckBridge = (function() {
   // combo, so it is sent again there. Re-sending is idempotent (loadLanguages
   // rebuilds the whole list from the array), and the notification exists only in
   // the spreadsheet, so this is inert in the other two editors.
-  function _watchSpellcheckPanel(api, editorWindow, lcids) {
+  function _watchSpellcheckPanel(api, editorWindow) {
     try {
       if (api.__eoSpellPanelWatched) return;
       var centre = editorWindow && editorWindow.Common && editorWindow.Common.NotificationCenter;
@@ -3615,7 +3749,7 @@ var SpellCheckBridge = (function() {
         if (api.__eoSpellPanelInit) return;
         api.__eoSpellPanelInit = true;
         _log('spellcheck panel built, sending the language list again');
-        _sendInit(api, lcids);
+        _sendInit(api, Object.keys(_selectedLanguages(editorWindow)));
       });
     } catch(e) {
       _log('could not watch for the spellcheck panel: ' + (e.message || e));
@@ -3628,14 +3762,17 @@ var SpellCheckBridge = (function() {
       // that sent asc_onDocumentContentReady, behind the ones the editor UI
       // queued first. The mark keeps their time out of spell_init.
       _eoOpenPhases.mark('microtasks');
-      var packed = _packedLanguages(editorWindow) || {};
+      var packed = _selectedLanguages(editorWindow);
+      if (typeof api.asc_setSpellCheck === 'function') {
+        api.asc_setSpellCheck(Object.keys(packed).length > 0);
+      }
       var lcids = [];
       for (var lcid in packed) {
         // Strings, not numbers: web-apps compares these against the string keys
         // of its own language table (Main.js loadLanguages, _.indexOf).
         if (packed.hasOwnProperty(lcid)) lcids.push(String(lcid));
       }
-      _watchSpellcheckPanel(api, editorWindow, lcids);
+      _watchSpellcheckPanel(api, editorWindow);
       _sendInit(api, lcids);
       _eoOpenPhases.mark('spell_init');
     });
@@ -3660,8 +3797,8 @@ var SpellCheckBridge = (function() {
       // them. The pre-marking in _splitTask stays as the belt to this braces.
       if (api.SpellCheckApi) {
         api.SpellCheckApi.checkDictionary = function(lang) {
-          var packed = _packedLanguages(window.AscDesktopEditor._editorWindow || editorWindow);
-          return !!(packed && packed[String(lang)]);
+          var packed = _selectedLanguages(window.AscDesktopEditor._editorWindow || editorWindow);
+          return !!packed[String(lang)];
         };
       }
 
@@ -3695,6 +3832,8 @@ var SpellCheckBridge = (function() {
     check: check,
     attach: attach,
     reloadUserFolders: reloadUserFolders,
+    availableFolders: availableFolders,
+    preferenceChanged: preferenceChanged,
     // Exposed for the pure-function tests; not part of the editor contract.
     _splitTask: _splitTask,
     _mergeAnswer: _mergeAnswer
@@ -3789,6 +3928,7 @@ window.AscDesktopEditor = {
 
     _eoWatchOpenPhases(api);
     SpellCheckBridge.attach(api);
+    if (window.EoFontManager) window.EoFontManager.attach(api);
   },
 
   LocalStartOpen: function() {

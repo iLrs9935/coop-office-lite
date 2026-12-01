@@ -17,6 +17,7 @@ mod external_links;
 mod file_dialogs;
 mod file_ops;
 mod fonts_state;
+mod font_manager;
 mod launch_args;
 mod markdown;
 mod mcp;
@@ -627,6 +628,8 @@ fn main() {
             file_ops::print_to_printer,
             file_ops::convert_for_insert,
             file_ops::get_system_fonts,
+            font_manager::document_font_report,
+            font_manager::replace_document_fonts,
             file_ops::fonts_status,
             bridge::set_window_title,
             bridge::set_document_modified,

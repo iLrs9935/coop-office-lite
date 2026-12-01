@@ -16,7 +16,7 @@ export function bridgePathFromArgs() {
   return arg ? path.resolve(arg) : path.join(projectRoot, 'src', 'bridge.js');
 }
 
-export async function loadBridge({ platform = 'Linux x86_64', invoke = {}, fetch = null } = {}) {
+export async function loadBridge({ platform = 'Linux x86_64', invoke = {}, fetch = null, storage = {} } = {}) {
   const logs = [];
   const timers = new Set();
   // What the bridge listens for, so a check can send it a backend event.
@@ -34,7 +34,7 @@ export async function loadBridge({ platform = 'Linux x86_64', invoke = {}, fetch
     },
     navigator: { platform, language: 'en-US' },
     localStorage: {
-      store: new Map(),
+      store: new Map(Object.entries(storage)),
       getItem(key) { return this.store.has(key) ? this.store.get(key) : null; },
       setItem(key, value) { this.store.set(key, String(value)); },
       removeItem(key) { this.store.delete(key); },

@@ -22,11 +22,13 @@ function requireFile(relativePath) {
 
 const required = [
   'index.html',
+  'brand/colite-logo.png',
   'editor-locale-overrides.json',
   'ui-language.js',
   'bridge.js',
   'button-hint-patch.js',
   'font-patches.js',
+  'font-manager.js',
   'editor-patches.js',
   'pdf-canvas/geometry.js',
   'pdf-canvas/service.js',

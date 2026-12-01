@@ -1,3 +1,5 @@
+<p align="center"><img src="logo/approved/colite-app-icon.png" alt="COLite Logo" width="112"></p>
+
 <p align="center">
   <img src="assets/readme/colite-hero.png" alt="COLite — 本地文档、画布编辑与自动化共用一个核心" width="100%">
 </p>
@@ -15,6 +17,7 @@
 </p>
 
 <p align="center">
+  <a href="#mcp-example">MCP 实例</a> ·
   <a href="#canvas">PDF 画布</a> ·
   <a href="#compiler">HTML 编译</a> ·
   <a href="#cli">CLI</a> ·
@@ -31,6 +34,13 @@ COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑�
 
 > 当前版本 **0.20.0-alpha**。本机已验证 macOS Apple Silicon。Windows、Linux 和 Intel Mac 的当前 COLite 功能尚未完成发行验收。macOS 本地产物采用 ad hoc 签名，**未进行 Developer ID 签名或 Apple 公证**。仓库源码更新不代表已有各平台正式安装包。
 
+## 2026-12-01 更新
+
+- 新 Logo：柔和果冻与毛玻璃质感，桌面图标带圆角和透明留白。
+- 首页入口改为单排，支持左右箭头与键盘切换。
+- 拼写检查支持选择本地词典或“无”，保存选择并保留导入入口。
+- Office 文档打开后提示缺失字体，提供本机字体搜索替换、替换副本和官方获取入口；区分嵌入字体情况。
+
 ## 一个核心，三种使用方式
 
 <table>
@@ -46,7 +56,48 @@ COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑�
 </tr>
 </table>
 
-### 先看一个例子
+<a id="mcp-example"></a>
+
+### MCP 实例 · 一句话生成 ChatGPT 宣传彩页
+
+在支持标准 MCP 配置的客户端中，添加已安装的 COLite 服务（macOS 示例）：
+
+```json
+{
+  "mcpServers": {
+    "colite": {
+      "args": [
+        "mcp",
+        "serve",
+        "--stdio"
+      ],
+      "command": "/Applications/COLite.app/Contents/MacOS/colite"
+    }
+  }
+}
+```
+
+连接后，向 Agent 输入：
+
+> 试着用mcp通过html做一页chatgpt的宣传彩页，然后导出成pdf
+
+Agent 编写 HTML，通过 COLite MCP 的 `document_compile` 工具导出 PDF。下面是这个例子的单页 A4 成品预览：
+
+<p align="center">
+  <a href="examples/mcp-chatgpt-brochure/chatgpt-brochure.pdf"><img src="assets/readme/mcp-chatgpt-brochure.png" alt="通过 COLite MCP 将 HTML 导出为单页 A4 ChatGPT 宣传彩页" width="640"></a>
+</p>
+
+[查看 HTML 源码](examples/mcp-chatgpt-brochure/index.html) · [查看 / 下载 PDF](examples/mcp-chatgpt-brochure/chatgpt-brochure.pdf)
+
+这份彩页是创意设计示例、非官方宣传物料。HTML 与 PDF 均随仓库提供；已通过本机 COLite MCP 重新编译并核对渲染。字体环境变化可能影响版式。
+
+也可用同一套本地引擎从 CLI 复现：
+
+```sh
+colite compile examples/mcp-chatgpt-brochure/index.html --to pdf --output-dir ./delivery
+```
+
+### CLI 示例 · 同一份 HTML，交付多种格式
 
 ```sh
 # 同一份 HTML，交付 PDF、Word 和 Markdown
@@ -66,6 +117,8 @@ colite mcp serve --stdio
 | CLI | 文档检查与内容提取、转换、渲染、PDF 合并/拆分、字体检查、HTML 编译和批处理 |
 | MCP | 有明确参数和结构化结果的本地文档工具，标准 stdio 传输 |
 | 界面 | 简繁中文、日语、韩语及现有其他界面语言；自动识别系统语言；浅色、深色、跟随系统外观 |
+
+打开 PPTX、DOCX、XLSX 及对应模板后，会自动检查本机未安装的字体，并提供可搜索的本机替代字体和已核验的官方获取入口。通过“另存替换副本并打开”生成新文件；有未保存编辑时须先保存。文件中的嵌入字体会单独提示，被替换字体的嵌入声明会从副本移除，其余字体和媒体保留。字体检查包含母版与样式声明，不代表每种字体都实际显示；替换后仍需检查排版。旧二进制格式、加密或数字签名文件不在此功能支持范围内。
 
 Office 正文编辑继续使用现有编辑器。OCR、文档差异比较、原生图表编译及无界面 PDF 对象写操作不属于当前已实现功能。
 

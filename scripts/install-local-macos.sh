@@ -12,8 +12,8 @@ resource_app=$2
 runtime=$3
 runtime_license=$4
 destination=${5:-/Applications/COLite.app}
-if [ ! -f "$built_binary" ] || [ ! -d "$resource_app/Contents/Resources" ]; then
-  echo 'Built binary or app resources are missing' >&2
+if [ ! -f "$built_binary" ] || [ ! -d "$resource_app/Contents/Resources" ] || [ ! -f "$repo_dir/src-tauri/icons/icon.icns" ]; then
+  echo 'Built binary, app resources or macOS icon is missing' >&2
   exit 3
 fi
 stage_root=$(mktemp -d "$(dirname "$destination")/.colite-install.XXXXXX")
@@ -29,6 +29,9 @@ chmod 755 "$staged_app/Contents/MacOS/colite"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleExecutable colite' "$staged_app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleName COLite' "$staged_app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c 'Set :CFBundleDisplayName COLite' "$staged_app/Contents/Info.plist"
+cp "$repo_dir/src-tauri/icons/icon.icns" "$staged_app/Contents/Resources/icon.icns"
+/usr/libexec/PlistBuddy -c 'Delete :CFBundleIconFile' "$staged_app/Contents/Info.plist" 2>/dev/null || true
+/usr/libexec/PlistBuddy -c 'Add :CFBundleIconFile string icon.icns' "$staged_app/Contents/Info.plist"
 app_version=$("$runtime" -e 'process.stdout.write(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).version)' "$repo_dir/src-tauri/tauri.conf.json")
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${app_version%%-*}" "$staged_app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${app_version%%-*}" "$staged_app/Contents/Info.plist"
