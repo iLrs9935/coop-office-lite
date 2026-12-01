@@ -37,7 +37,7 @@ COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑�
 
 - 开场动画可关闭、只在程序启动时播放（默认），或在每次打开窗口时播放。
 - 启动 SVG 按两倍宽高渲染，显示尺寸保持一致。首页和应用图标统一使用动画末帧。
-- [下载 macOS Apple Silicon DMG](https://github.com/iLrs9935/cn-office-lite/releases/tag/v0.20.2-alpha) · [更新记录](CHANGELOG.md)
+- [下载 macOS Apple Silicon DMG](https://github.com/iLrs9935/coop-office-lite/releases/tag/v0.20.2-alpha) · [更新记录](CHANGELOG.md)
 
 ## 2026-12-01 更新
 
