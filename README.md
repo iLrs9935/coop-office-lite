@@ -173,6 +173,17 @@ Office 正文编辑继续使用现有编辑器。OCR、文档差异比较、原�
 
 <a id="cli"></a>
 
+
+## 关于 AI 生成演示文稿的建议
+
+COLite 以轻量化和本地文档编译为核心，不内置专用的 PPT 设计模板库。
+
+如果所使用的 AI Harness 已提供成熟的 PPT Tool 或 Presentation Skill，建议优先考虑其原生工具。通过 COLite MCP 从零生成 HTML 并编译为 PPTX，在复杂演示文稿场景下不一定具有 Token 消耗优势。
+
+COLite 更适合已有 HTML 源码、固定模板复用、批量生成、自动化编译以及需要统一文档生产流程的场景。
+
+请根据实际任务选择成本更低、效果更好的工具，有的话 DM 我。 ————价敏电阻
+
 ## CLI · 从一条命令开始
 
 已安装 macOS 应用的可执行文件为 `/Applications/COLite.app/Contents/MacOS/colite`。在工作台的 **CLI & MCP** 中查看实际路径、环境诊断，并安装 `~/.local/bin/colite` 启动器；确保该目录在 PATH 中。
