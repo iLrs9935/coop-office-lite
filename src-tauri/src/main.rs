@@ -193,11 +193,13 @@ fn take_main_window_config(windows: &mut [WindowConfig]) -> WindowConfig {
     config
 }
 
-fn build_main_window(app: &tauri::App, config: &WindowConfig) -> tauri::Result<()> {
+fn build_main_window(app: &tauri::App, config: &WindowConfig, new_window: bool) -> tauri::Result<()> {
     let system_locales: Vec<_> = sys_locale::get_locales().collect();
     let system_locales = serde_json::to_string(&system_locales)?;
     tauri::WebviewWindowBuilder::from_config(app.handle(), config)?
-        .initialization_script(format!("window._eoSystemLocales = {system_locales};"))
+        .initialization_script(format!(
+            "window._eoSystemLocales = {system_locales}; window._eoSecondaryWindow = {new_window};"
+        ))
         .on_new_window(external_links::handle_new_window)
         .build()?;
     Ok(())
@@ -990,7 +992,7 @@ fn main() {
             }
         })
         .setup(move |app| {
-            build_main_window(app, &main_window_config)?;
+            build_main_window(app, &main_window_config, new_window)?;
             // Restored before it is shown, so a hidden window appears once.
             restore_main_window(app);
             if new_window {

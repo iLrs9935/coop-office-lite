@@ -10,7 +10,7 @@
 <p align="center">Lightweight · Local-first · Automation-ready · AI-native</p>
 
 <p align="center">
-  <a href="https://github.com/iLrs9935/cn-office-lite"><img src="https://img.shields.io/badge/version-0.20.0--alpha-164b3d?style=flat-square" alt="Version 0.20.0-alpha"></a>
+  <a href="https://github.com/iLrs9935/cn-office-lite"><img src="https://img.shields.io/badge/version-0.20.2--alpha-164b3d?style=flat-square" alt="Version 0.20.2-alpha"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-527765?style=flat-square" alt="AGPL-3.0"></a>
   <img src="https://img.shields.io/badge/built_with-Tauri-527765?style=flat-square" alt="Built with Tauri">
   <a href="CANVAS-VALIDATION.md"><img src="https://img.shields.io/badge/validated-macOS_Apple_Silicon-527765?style=flat-square" alt="Validated on macOS Apple Silicon"></a>
@@ -32,6 +32,12 @@ COLite 是轻量、本地优先的办公套件：人类通过桌面界面编辑�
 
 > 人机协作的未来方向下，如何更高效的省tokens才是核心 
 >           ————《鲁迅全集·算力经济学篇》，价敏电阻 x 鲁迅，2026
+
+## 2026-12-02 更新
+
+- 开场动画可关闭、只在程序启动时播放（默认），或在每次打开窗口时播放。
+- 启动 SVG 按两倍宽高渲染，显示尺寸保持一致。首页和应用图标统一使用动画末帧。
+- [下载 macOS Apple Silicon DMG](https://github.com/iLrs9935/cn-office-lite/releases/tag/v0.20.2-alpha) · [更新记录](CHANGELOG.md)
 
 ## 2026-12-01 更新
 

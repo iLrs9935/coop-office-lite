@@ -1,0 +1,23 @@
+    .launch-screen {
+      position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+      cursor: default;
+      animation: launch-dismiss 4.6s linear forwards;
+    }
+    .launch-backdrop { position: absolute; inset: 0; background: var(--bg); animation: launch-backdrop 4.5s linear both; }
+    .launch-active .brand-mark {
+      position: absolute; top: 0; left: 0; z-index: 10001; opacity: 0; pointer-events: none;
+      transform-origin: top left;
+    }
+    .launch-active .brand > :not(.brand-mark-slot) { animation: launch-brand-text 4.5s linear both; }
+    @keyframes launch-dismiss {
+      0%, 99% { visibility: visible; }
+      100% { visibility: hidden; }
+    }
+    @keyframes launch-backdrop {
+      0%, 78% { opacity: 1; }
+      98%, 100% { opacity: 0; }
+    }
+    @keyframes launch-brand-text { 0%, 92% { opacity: 0; } 98%, 100% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .launch-screen { display: none; animation: none; } }
+
+    :root:not(.launch-active) .launch-screen { display: none; }

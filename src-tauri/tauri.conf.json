@@ -1,7 +1,7 @@
 {
   "productName": "COLite",
   "mainBinaryName": "euro-office-lite",
-  "version": "0.20.0-alpha",
+  "version": "0.20.2-alpha",
   "identifier": "org.euro-office.lite",
   "build": {
     "frontendDist": "../src-dist",

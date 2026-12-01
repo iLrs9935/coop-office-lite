@@ -16,6 +16,8 @@
       if (theme === 'light') document.documentElement.dataset.theme = 'light';
     } catch (e) {}
   </script>
+  <link rel="stylesheet" href="launch.css">
+  <script src="launch.js"></script>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     html, body { height: 100%; overflow: hidden; }
@@ -89,7 +91,8 @@
       display: flex; flex-direction: column; align-items: center; gap: 3rem;
     }
 
-    .brand-mark { width: 80px; height: 80px; object-fit: contain; border-radius: 18px; }
+    .brand-mark-slot { position: relative; width: 80px; height: 80px; flex: none; }
+    .brand-mark { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: 22.5%; }
     .brand { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; }
     h1 { font-size: 52px; font-weight: 300; letter-spacing: -0.04em; line-height: 1; }
     .wordmark-lite {
@@ -322,6 +325,9 @@
   </style>
 </head>
 <body>
+  <div class="launch-screen" id="launch-screen" aria-hidden="true">
+    <div class="launch-backdrop"></div>
+  </div>
   <div id="start-screen" class="start">
     <div class="settings">
       <button type="button" class="settings-toggle" id="settings-toggle"
@@ -346,6 +352,14 @@
             <button type="button" class="theme-option" data-theme-choice="system"
                     aria-pressed="false" data-i18n="themeSystem">System</button>
           </div>
+        </div>
+        <div class="settings-section">
+          <label class="settings-label" for="launch-animation-select" data-i18n="launchAnimation">Startup animation</label>
+          <select id="launch-animation-select">
+            <option value="off" data-i18n="launchAnimationOff">Off</option>
+            <option value="startup" data-i18n="launchAnimationStartup" selected>On app launch</option>
+            <option value="window" data-i18n="launchAnimationWindow">When opening any window</option>
+          </select>
         </div>
         <div class="settings-section">
           <label class="settings-label" for="lang-select" data-i18n="interfaceLanguage">Interface language</label>
@@ -413,9 +427,9 @@
     </div>
     <div class="start-inner">
       <div class="brand">
-        <img class="brand-mark" src="brand/colite-logo.png" alt="" width="80" height="80">
+        <div class="brand-mark-slot"><img class="brand-mark" src="brand/colite-logo.svg" alt="" width="80" height="80"></div>
         <h1 aria-label="COLite">CO<span class="wordmark-lite">Lite</span></h1>
-        <p class="version">v0.20.0-alpha</p>
+        <p class="version">v0.20.2-alpha</p>
         <div class="brand-rule" aria-hidden="true"></div>
       </div>
 
@@ -494,6 +508,8 @@
     <div class="opening-spinner"></div>
     <p class="opening-text" id="opening-text"></p>
   </div>
+
+  <script>COLiteLaunch.init();</script>
 
   <script src="ui-language.js"></script>
   <script src="bridge.js"></script>

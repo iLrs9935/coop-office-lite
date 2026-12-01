@@ -1391,7 +1391,18 @@ var _UI_STRINGS = {
   }
 };
 
+var _LAUNCH_ANIMATION_STRINGS = {
+  en: ['Startup animation', 'Off', 'On app launch', 'When opening any window'],
+  zh: ['开场动画', '关闭开场动画', '程序启动时播放', '每次打开窗口播放'],
+  'zh-tw': ['開場動畫', '關閉開場動畫', '程式啟動時播放', '每次開啟視窗播放'],
+  ja: ['起動アニメーション', 'オフ', 'アプリ起動時', 'ウィンドウを開くたび'],
+  ko: ['시작 애니메이션', '끄기', '앱 시작 시 재생', '창을 열 때마다 재생']
+};
 Object.keys(_UI_STRINGS).forEach(function(code) {
+  var launchStrings = _LAUNCH_ANIMATION_STRINGS[code] || _LAUNCH_ANIMATION_STRINGS.en;
+  ['launchAnimation', 'launchAnimationOff', 'launchAnimationStartup', 'launchAnimationWindow'].forEach(function(key, index) {
+    _UI_STRINGS[code][key] = launchStrings[index];
+  });
   _UI_STRINGS[code].previousTools = ({zh:'向左查看更多入口','zh-tw':'向左查看更多入口',ja:'前のツール',ko:'이전 도구',es:'Herramientas anteriores',fr:'Outils précédents',de:'Vorherige Werkzeuge',it:'Strumenti precedenti',pt:'Ferramentas anteriores',ru:'Предыдущие инструменты',uk:'Попередні інструменти'})[code] || 'Previous tools';
   _UI_STRINGS[code].nextTools = ({zh:'向右查看更多入口','zh-tw':'向右查看更多入口',ja:'次のツール',ko:'다음 도구',es:'Más herramientas',fr:'Outils suivants',de:'Weitere Werkzeuge',it:'Strumenti successivi',pt:'Próximas ferramentas',ru:'Следующие инструменты',uk:'Наступні інструменти'})[code] || 'Next tools';
   _UI_STRINGS[code].spellNone = _UI_STRINGS[code].titleBarNone || 'None';
@@ -4846,8 +4857,10 @@ async function _eoOpenNextPending() {
 // scripts (and window._eoOpenPath) have run. Events before that only add to
 // the queue that this first drain collects.
 var _eoPageReady = false;
-function _eoTakePendingOpenFile() {
+async function _eoTakePendingOpenFile() {
   _eoWaitForFonts();
+  // A launch file in a new window must not replace the intro mid-animation.
+  if (window.COLiteLaunch) await window.COLiteLaunch.whenStartupFinished();
   _eoPageReady = true;
   _eoDrainPendingOpens();
 }

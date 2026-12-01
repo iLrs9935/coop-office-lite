@@ -101,6 +101,8 @@ function Copy-SingleFile {
 
 # --- Root files ---
 Copy-SingleFile "$src\index.html"  "$dist\index.html"  "index.html"
+Copy-SingleFile "$src\launch.js"  "$dist\launch.js"  "launch.js"
+Copy-SingleFile "$src\launch.css"  "$dist\launch.css"  "launch.css"
 Copy-SingleFile "$src\editor-locale-overrides.json" "$dist\editor-locale-overrides.json" "editor-locale-overrides.json"
 Copy-SingleFile "$src\ui-language.js" "$dist\ui-language.js" "ui-language.js"
 Copy-SingleFile "$src\bridge.js"   "$dist\bridge.js"   "bridge.js"

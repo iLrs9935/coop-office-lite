@@ -22,7 +22,11 @@ function requireFile(relativePath) {
 
 const required = [
   'index.html',
+  'launch.js',
+  'launch.css',
   'brand/colite-logo.png',
+  'brand/colite-logo.svg',
+  'brand/colite-launch.svg',
   'editor-locale-overrides.json',
   'ui-language.js',
   'bridge.js',

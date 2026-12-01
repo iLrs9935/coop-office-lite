@@ -415,7 +415,13 @@ await copyRequired(
   path.join(projectRoot, 'src', 'editor-patches.js'),
   path.join(outputRoot, 'editor-patches.js'),
 );
+for (const file of ['launch.js', 'launch.css']) {
+  await copyRequired(path.join(projectRoot, 'src', file), path.join(outputRoot, file));
+}
 await copyRequired(path.join(projectRoot, 'src', 'brand', 'colite-logo.png'), path.join(outputRoot, 'brand', 'colite-logo.png'));
+await import('./build-launch-svg.mjs');
+await copyRequired(path.join(projectRoot, 'src', 'brand', 'colite-launch.svg'), path.join(outputRoot, 'brand', 'colite-launch.svg'));
+await copyRequired(path.join(projectRoot, 'src', 'brand', 'colite-logo.svg'), path.join(outputRoot, 'brand', 'colite-logo.svg'));
 await copyRequired(path.join(projectRoot, 'src', 'font-manager.js'), path.join(outputRoot, 'font-manager.js'));
 await cp(path.join(projectRoot, 'src', 'markdown'), path.join(outputRoot, 'markdown'), {
   recursive: true,

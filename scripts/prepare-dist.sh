@@ -96,6 +96,8 @@ copy_single_file() {
 }
 
 # --- Root files ---
+copy_single_file "$SRC/launch.js" "$DIST/launch.js" "launch.js"
+copy_single_file "$SRC/launch.css" "$DIST/launch.css" "launch.css"
 copy_single_file "$SRC/index.html" "$DIST/index.html" "index.html"
 copy_single_file "$SRC/editor-locale-overrides.json" "$DIST/editor-locale-overrides.json" "editor-locale-overrides.json"
 copy_single_file "$SRC/ui-language.js" "$DIST/ui-language.js" "ui-language.js"

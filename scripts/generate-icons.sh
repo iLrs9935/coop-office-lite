@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Package the approved full-resolution PNG; never upscale from a Windows ICO.
+# Generate every icon from the animation's exact final vector frame.
 set -euo pipefail
 repo_dir=$(cd "$(dirname "$0")/.." && pwd -P)
 approved_png="$repo_dir/logo/approved/colite-logo.png"
 source_png="$repo_dir/logo/approved/colite-app-icon.png"
-if [ "$(uname -s)" = Darwin ]; then
-    xcrun swift "$repo_dir/scripts/package-app-icon.swift" "$approved_png" "$source_png"
-fi
+node "$repo_dir/scripts/build-launch-svg.mjs"
+rsvg-convert --width 1024 --height 1024 "$repo_dir/logo/approved/colite-logo.svg" --output "$source_png"
+cp "$source_png" "$approved_png"
 icon_dir="$repo_dir/src-tauri/icons"
 pack_dir="$repo_dir/logo/icon-pack/png"
 work_dir=$(mktemp -d)
@@ -25,9 +25,7 @@ for size in 16 24 32 48 64 128 256 512 1024; do
     cp "$work_dir/size-$size/${size}x${size}.png" "$pack_dir/icon-${size}x${size}.png"
 done
 cp "$pack_dir/icon-512x512.png" "$repo_dir/src/brand/colite-logo.png"
-# Retain the existing SVG entry point as an explicitly raster-backed wrapper.
-node - "$pack_dir/icon-1024x1024.png" "$repo_dir/logo/icon-pack/icon.svg" <<'JS'
-const fs=require('fs');
-fs.writeFileSync(process.argv[3], '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><!-- Raster-backed approved COLite logo; editable master: logo/approved/colite-logo.png --><image width="1024" height="1024" href="data:image/png;base64,'+fs.readFileSync(process.argv[2]).toString('base64')+'"/></svg>\n');
-JS
+for size in 32 128 256; do
+    cp "$icon_dir/${size}x${size}.png" "$repo_dir/flatpak/icons/${size}x${size}.png"
+done
 printf 'Updated approved logo, desktop icons and PNG sizes.\n'

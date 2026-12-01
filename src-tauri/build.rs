@@ -86,7 +86,11 @@ fn main() {
     // dependency check.
     for file in [
         "index.html",
+        "launch.js",
+        "launch.css",
         "brand/colite-logo.png",
+        "brand/colite-logo.svg",
+        "brand/colite-launch.svg",
         "compiler/workbench.html",
         "compiler/workbench.js",
         "compiler/workbench.css",

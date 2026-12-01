@@ -1,0 +1,17 @@
+.motion{animation-fill-mode:both;transform-box:view-box}
+ .emblem-enter{transform-origin:256px 256px;animation:emblem-enter 850ms cubic-bezier(.2,.7,.25,1) both}
+ .tile-shell{transform-origin:256px 256px;animation:tile-arrive 1100ms cubic-bezier(.25,.65,.2,1) 1750ms both}
+ .sheet-back{animation:back-arrive 1350ms cubic-bezier(.22,.65,.25,1) 100ms both}
+ .sheet-mid{animation:mid-arrive 1400ms cubic-bezier(.22,.65,.25,1) 180ms both}
+ .sheet-front{animation:front-arrive 1450ms cubic-bezier(.22,.65,.25,1) 260ms both}
+ .pocket-liner{animation:pocket-hold 1750ms linear both}
+ .ink{transform-origin:280px 255px;animation:ink-arrive 750ms cubic-bezier(.25,.65,.25,1) 700ms both}
+ @keyframes pocket-hold{0%,88%{opacity:1}100%{opacity:0}}
+ @keyframes emblem-enter{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+ @keyframes back-arrive{from{transform:translate(-14px,-10px)}to{transform:none}}
+ @keyframes mid-arrive{from{transform:translate(-9px,-16px)}to{transform:none}}
+ @keyframes front-arrive{from{transform:translate(-3px,-24px)}to{transform:none}}
+ @keyframes ink-arrive{from{opacity:0;transform:scaleX(.55)}to{opacity:1;transform:none}}
+ @keyframes tile-arrive{from{opacity:0;transform:scale(.76)}to{opacity:1;transform:none}}
+ :root:target .motion{animation:none}
+ @media(prefers-reduced-motion:reduce){.motion{animation:none}}
